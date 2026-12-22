@@ -2,7 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadPost, postEntries } from '@/content/posts/load';
-import { CMS_ID_BASE, docToPost, isoToSiteDate, manifestOf, postToDoc, siteDateToIso, translationGroups } from './newsMapping';
+import { attachment } from '@/components/bb/engine/media';
+import { MEDIA_ID_BASE } from './mediaMapping';
+import { CMS_ID_BASE, docToPost, isoToSiteDate, manifestOf, postToDoc, siteDateToIso, translationGroups, translationsByGroup, withUrl } from './newsMapping';
+import type { Translations } from './postHead';
 
 describe('site dates (Asia/Bishkek, UTC+6)', () => {
   it.each([
@@ -31,7 +34,10 @@ function jsonbRoundTrip<T>(v: T): T {
 describe('every news post survives the trip through the CMS unchanged', () => {
   it.each(postEntries.map((e) => e.wpId))('post %i', (id) => {
     const post = loadPost(id)!;
-    const back = docToPost(jsonbRoundTrip(postToDoc(post, 'pll_x')));
+    // Translations as the export finds them: the addresses WordPress printed as hreflang links.
+    const { kir, en, ru } = post.head.meta.alternates;
+    const translations = Object.fromEntries(Object.entries({ ky: kir, en, ru }).filter(([, v]) => v)) as Translations;
+    const back = docToPost(jsonbRoundTrip(postToDoc(post, 'pll_x')), { translations, attachment: (n) => attachment(String(n)) });
     expect(JSON.stringify(back, null, 1)).toBe(JSON.stringify(post, null, 1));
   });
 
@@ -45,11 +51,27 @@ describe('every news post survives the trip through the CMS unchanged', () => {
 
 describe('posts created in the CMS', () => {
   const base = { title: 'Новая', lang: 'ru' as const, date: '2026-12-22T05:00:00.000Z', url: '/ru/2026/12/22/novaya/', content: 'Текст' };
-  it('get an id above WordPress ids', () => {
-    expect(docToPost({ ...base, id: 7, head: '{"contentPrefix":""}' }).wpId).toBe(CMS_ID_BASE + 7);
+  it('get an id above WordPress ids, the main category and a page header', () => {
+    const post = docToPost({ ...base, id: 7 });
+    expect(post.wpId).toBe(CMS_ID_BASE + 7);
+    expect(post.categories.map((c) => c.name)).toEqual(['Новости']);
+    expect(post.head.contentPrefix).toContain('<span>Новая</span>');
   });
-  it('cannot be exported without page header data yet', () => {
-    expect(() => docToPost({ ...base, id: 7 })).toThrow(/head/);
+  it('take the cover and photos from the media library', () => {
+    const post = docToPost({ ...base, id: 7, thumbnail: 5, cover: 3, photos: [4, 5] });
+    expect([post.thumbnail, post.gallery]).toEqual([MEDIA_ID_BASE + 3, [MEDIA_ID_BASE + 4, MEDIA_ID_BASE + 5]]);
+  });
+  it('get an address from the date (site time) and title when none is given', () => {
+    const rest = { ...base, url: undefined };
+    expect(withUrl({ ...rest, date: '2026-12-21T19:00:00.000Z' })).toMatchObject({ url: '/ru/2026/12/22/novaya/' });
+    expect(withUrl({ ...rest, lang: 'ky', title: 'Өнүктүрөбүз, «жаңы» лизинг!' })).toMatchObject({ url: '/2026/12/22/onukturobuz-zhangy-lizing/' });
+    expect(withUrl({ ...base, url: '/ru/keep/' }).url).toBe('/ru/keep/');
+  });
+  it('are linked with their language versions; two in one language are refused', () => {
+    const ky = { ...base, lang: 'ky' as const, url: '/2026/12/22/zhany/', translationGroup: 'a' };
+    const ru = { ...base, translationGroup: 'a' };
+    expect(translationsByGroup([ky, ru, { ...base, url: '/ru/x/' }])).toEqual(new Map([['a', { ky: ky.url, ru: ru.url }]]));
+    expect(() => translationsByGroup([ru, { ...ru, url: '/ru/y/' }])).toThrow(/two news/);
   });
 });
 

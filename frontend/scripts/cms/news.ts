@@ -10,10 +10,20 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { getPayload } from 'payload';
 import config from '../../src/payload.config.ts';
-import { docToPost, manifestOf, postToDoc, translationGroups, type NewsDoc } from '../../src/cms/newsMapping.ts';
+import { docToPost, manifestOf, postToDoc, translationGroups, translationsByGroup, type NewsDoc } from '../../src/cms/newsMapping.ts';
+import { withNewLists } from '../../src/cms/newsLists.ts';
+import type { MediaDoc } from '../../src/cms/mediaMapping.ts';
+import { mediaDir } from '../../src/cms/collections/Media.ts';
+import { exportMedia } from './exportMedia.ts';
+import type { Attachment } from '../../src/components/bb/engine/media.tsx';
+import type { ListEntry } from '../../src/content/lists/load.ts';
 import type { Post, PostEntry } from '../../src/content/posts/load.ts';
 
-const POSTS_DIR = path.resolve(import.meta.dirname, '..', '..', 'src', 'content', 'posts');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
+const POSTS_DIR = path.join(ROOT, 'src', 'content', 'posts');
+const LISTS_FILE = path.join(ROOT, 'src', 'content', 'lists', 'manifest.json');
+const MEDIA_FILE = path.join(ROOT, 'src', 'content', 'media.json');
+const PUBLIC_MEDIA_DIR = path.join(ROOT, 'public', 'wp-content', 'uploads', 'cms');
 const LANGS = ['ky', 'ru', 'en'] as const;
 const readJson = <T>(file: string): T => JSON.parse(fs.readFileSync(file, 'utf8'));
 const writeJson = (file: string, value: unknown) => fs.writeFileSync(file, JSON.stringify(value, null, 1) + '\n');
@@ -62,14 +72,20 @@ async function exportNews() {
     depth: 0,
     overrideAccess: true,
   });
-  const posts: Post[] = [];
-  for (const doc of docs as unknown as NewsDoc[]) {
-    try {
-      posts.push(docToPost(doc));
-    } catch (err) {
-      console.warn(`! skipped: ${(err as Error).message}`);
-    }
-  }
+  const news = docs as unknown as NewsDoc[];
+
+  // Library images the news use: copied into the site, then found by the posts through media.json.
+  const mediaIds = [...new Set(news.flatMap((d) => [...(d.cover ? [d.cover] : []), ...(d.photos ?? [])]))].sort((a, b) => a - b);
+  const images = mediaIds.length
+    ? (await payload.find({ collection: 'media', where: { id: { in: mediaIds } }, sort: 'id', pagination: false, depth: 0, overrideAccess: true })).docs
+    : [];
+  const media = exportMedia(images as unknown as MediaDoc[], { sourceDir: mediaDir, publicDir: PUBLIC_MEDIA_DIR, mediaJson: MEDIA_FILE });
+  const attachments = readJson<Record<string, Attachment>>(MEDIA_FILE);
+
+  const translations = translationsByGroup(news);
+  const posts = news.map((doc) =>
+    docToPost(doc, { translations: translations.get(doc.translationGroup ?? ''), attachment: (id) => attachments[id] }),
+  );
   const oldManifest = readJson<PostEntry[]>(path.join(POSTS_DIR, 'manifest.json'));
   const fixtures = new Set(oldManifest.filter((e) => e.fixture).map((e) => e.wpId));
 
@@ -87,7 +103,13 @@ async function exportNews() {
   }
   for (const p of posts) writeJson(path.join(POSTS_DIR, p.lang, `${p.wpId}.json`), p);
   writeJson(path.join(POSTS_DIR, 'manifest.json'), manifestOf(posts, fixtures));
-  console.log(`news export: ${posts.length} written, ${removed} removed → src/content/posts (rebuild the site to publish)`);
+  const lists = readJson<ListEntry[]>(LISTS_FILE);
+  const allLists = withNewLists(lists, posts);
+  writeJson(LISTS_FILE, allLists);
+  console.log(
+    `news export: ${posts.length} written, ${removed} removed; list pages added for new posts: ${allLists.filter((e) => e.cms).length}; ` +
+      `images: ${media.written} written, ${media.removed} removed (rebuild the site to publish)`,
+  );
 }
 
 const command = process.argv[2];

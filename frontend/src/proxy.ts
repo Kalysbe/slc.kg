@@ -76,10 +76,12 @@ export function sitemapRoute(request: NextRequest) {
 }
 
 const UPLOADS = '/wp-content/uploads/';
+/** Images from the CMS media library are part of the build (public/), not of the WordPress uploads. */
+const CMS_UPLOADS = `${UPLOADS}cms/`;
 
 export function mediaRewrite(request: NextRequest, uploadsDir = process.env.UPLOADS_DIR) {
   const p = request.nextUrl.pathname;
-  if (!uploadsDir || !p.startsWith(UPLOADS)) return null;
+  if (!uploadsDir || !p.startsWith(UPLOADS) || p.startsWith(CMS_UPLOADS)) return null;
   return NextResponse.rewrite(new URL(`/bb-media/${p.slice(UPLOADS.length)}${request.nextUrl.search}`, request.url));
 }
 

@@ -1,5 +1,6 @@
 ﻿import type { CollectionConfig } from 'payload';
 import { canPublish, canWrite, publishedOrWriter } from '../access.ts';
+import { withUrl } from '../newsMapping.ts';
 
 const LANG_OPTIONS = [
   { value: 'ky', label: { ru: 'Кыргызча', en: 'Kyrgyz' } },
@@ -33,6 +34,7 @@ export const News: CollectionConfig = {
     readVersions: canWrite,
   },
   hooks: {
+    beforeValidate: [({ data }) => (data ? withUrl(data) : data)],
     beforeChange: [
       ({ data, req, originalDoc }) => {
         // Authors cannot publish: their saves stay drafts.
@@ -76,7 +78,7 @@ export const News: CollectionConfig = {
       unique: true,
       index: true,
       label: { ru: 'Адрес страницы', en: 'Page URL' },
-      admin: { description: { ru: 'Например /ru/2026/07/28/novost/ — у перенесённых новостей не менять', en: 'E.g. /ru/2026/07/28/post/ — keep it for imported posts' } },
+      admin: { description: { ru: 'Оставьте пустым — составится из даты и заголовка. У перенесённых новостей не менять', en: 'Leave empty to build it from the date and title. Keep it for imported posts' } },
       validate: (v: unknown) => (typeof v === 'string' && /^\/[^\s?#]*\/$/.test(v) ? true : 'Адрес начинается и заканчивается на «/», без пробелов'),
     },
     {
@@ -85,6 +87,26 @@ export const News: CollectionConfig = {
       required: true,
       label: { ru: 'Текст (HTML)', en: 'Text (HTML)' },
       admin: { language: 'html', description: { ru: 'Абзацы — пустой строкой, как в WordPress', en: 'Separate paragraphs with a blank line, as in WordPress' } },
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'cover',
+          type: 'upload',
+          relationTo: 'media',
+          label: { ru: 'Обложка', en: 'Cover' },
+          admin: { width: '50%', description: { ru: 'Фон шапки новости и картинка в лентах', en: 'Headline background and the picture in lists' } },
+        },
+        {
+          name: 'photos',
+          type: 'upload',
+          relationTo: 'media',
+          hasMany: true,
+          label: { ru: 'Фотографии', en: 'Photos' },
+          admin: { width: '50%', description: { ru: 'Слайдер над текстом', en: 'Slider above the text' } },
+        },
+      ],
     },
     {
       type: 'collapsible',

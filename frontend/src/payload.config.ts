@@ -1,5 +1,6 @@
-﻿import path from 'node:path';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import { buildConfig } from 'payload';
 import { postgresAdapter } from '@payloadcms/db-postgres';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
@@ -9,6 +10,7 @@ import { en } from '@payloadcms/translations/languages/en';
 // (`--disable-transpile`), which does not resolve extensionless imports. See DEPLOY.md.
 import { Users } from './cms/collections/Users.ts';
 import { News } from './cms/collections/News.ts';
+import { Media } from './cms/collections/Media.ts';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -26,7 +28,10 @@ export default buildConfig({
     importMap: { baseDir: dirname },
   },
   i18n: { supportedLanguages: { ru, en }, fallbackLanguage: 'ru' },
-  collections: [Users, News],
+  collections: [Users, News, Media],
+  // Resizes library images; larger files are refused rather than kept cut off.
+  sharp,
+  upload: { limits: { fileSize: 20 * 1024 * 1024 }, abortOnLimit: true },
   editor: lexicalEditor(),
   secret: env('PAYLOAD_SECRET'),
   db: postgresAdapter({ pool: { connectionString: env('DATABASE_URL') || undefined } }),

@@ -51,6 +51,8 @@ export function postStore(dir: 'posts' | 'cases', entries: PostEntry[]) {
 }
 
 const news = postStore('posts', manifest as PostEntry[]);
+/** Only the posts WordPress had: what its snapshots (tests) show. */
+export const wordpressNews = postStore('posts', news.entries.filter((e) => e.fixture));
 export const postEntries = news.entries;
 export const loadPost = news.load;
 export const postsOf = news.ofLang;

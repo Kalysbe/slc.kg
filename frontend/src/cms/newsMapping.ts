@@ -4,6 +4,9 @@
 // Explicit .ts extensions: also loaded by scripts/cms/news.ts under Node's own TypeScript support.
 import type { Post, PostEntry, PostTerm } from '../content/posts/load.ts';
 import type { Lang } from '../content/types.ts';
+import { PREFIX, currentHead, type HeadContext, type Translations } from './postHead.ts';
+import { asciiSlug } from './slug.ts';
+import { MEDIA_ID_BASE } from './mediaMapping.ts';
 
 /** Site time of the WordPress dates ("YYYY-MM-DD HH:MM:SS"): Asia/Bishkek, UTC+6, no daylight saving. */
 const SITE_OFFSET_MINUTES = 6 * 60;
@@ -20,6 +23,10 @@ export type NewsDoc = {
   translationGroup?: string | null;
   url: string;
   content: string;
+  /** Cover from the media library (its CMS id); takes precedence over `thumbnail`. */
+  cover?: number | null;
+  /** Photos from the media library, shown after `gallery`. */
+  photos?: number[] | null;
   thumbnail?: number | null;
   gallery?: number[] | null;
   categories?: PostTerm[] | null;
@@ -70,22 +77,48 @@ export function siteId(doc: NewsDoc): number {
   return CMS_ID_BASE + doc.id;
 }
 
+/** The site's main news category per language, for posts created without one. */
+const NEWS_CATEGORY: Record<Lang, PostTerm> = {
+  ky: { id: 1, slug: '%d0%b1%d0%b5%d0%b7-%d1%80%d1%83%d0%b1%d1%80%d0%b8%d0%ba%d0%b8', name: 'Жанылыктар', count: 33 },
+  ru: { id: 52, slug: '%d0%b1%d0%b5%d0%b7-%d1%80%d1%83%d0%b1%d1%80%d0%b8%d0%ba%d0%b8-ru', name: 'Новости', count: 31 },
+  en: { id: 48, slug: '%d0%b1%d0%b5%d0%b7-%d1%80%d1%83%d0%b1%d1%80%d0%b8%d0%ba%d0%b8-en', name: 'News', count: 32 },
+};
+
+/** Published addresses of each story's language versions, by translation group. */
+export function translationsByGroup(docs: NewsDoc[]): Map<string, Translations> {
+  const out = new Map<string, Translations>();
+  for (const d of docs) {
+    if (!d.translationGroup) continue;
+    const group = out.get(d.translationGroup) ?? {};
+    if (group[d.lang]) throw new Error(`Translation group "${d.translationGroup}" has two news in "${d.lang}": ${group[d.lang]} and ${d.url}`);
+    out.set(d.translationGroup, { ...group, [d.lang]: d.url });
+  }
+  return out;
+}
+
+/** Address for a post saved without one: the site's permalink structure, /<lang>/YYYY/MM/DD/<title>/. */
+export function withUrl<T extends { url?: unknown; title?: unknown; lang?: unknown; date?: unknown }>(data: T): T {
+  if (data.url || typeof data.title !== 'string' || typeof data.date !== 'string' || !(String(data.lang) in PREFIX)) return data;
+  const slug = asciiSlug(data.title).slice(0, 80).replace(/-+$/, '');
+  if (!slug) return data;
+  return { ...data, url: `${PREFIX[data.lang as Lang]}/${isoToSiteDate(data.date).slice(0, 10).replaceAll('-', '/')}/${slug}/` };
+}
+
 /** Same field order as scripts/legacy/export-posts.mjs writes, so exported files diff cleanly. */
-export function docToPost(doc: NewsDoc): Post {
-  if (!doc.head) throw new Error(`News ${siteId(doc)} "${doc.title}" has no page header data (head)`);
-  return {
+export function docToPost(doc: NewsDoc, ctx: HeadContext = {}): Post {
+  const post = {
     wpId: siteId(doc),
     lang: doc.lang,
     url: doc.url,
     date: isoToSiteDate(doc.date),
     title: doc.title,
     content: doc.content,
-    thumbnail: doc.thumbnail ?? null,
-    gallery: doc.gallery ?? [],
-    categories: (doc.categories ?? []).map(term),
+    thumbnail: doc.cover ? MEDIA_ID_BASE + doc.cover : (doc.thumbnail ?? null),
+    gallery: [...(doc.gallery ?? []), ...(doc.photos ?? []).map((id) => MEDIA_ID_BASE + id)],
+    categories: (doc.categories?.length ? doc.categories : [NEWS_CATEGORY[doc.lang]]).map(term),
     tags: (doc.tags ?? []).map(term),
-    head: JSON.parse(doc.head),
   };
+  return { ...post, head: currentHead(post, doc.head ? JSON.parse(doc.head) : null, ctx) };
 }
 
 /** A term with its fields in WordPress' order (jsonb storage loses key order). */

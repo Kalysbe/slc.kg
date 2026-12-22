@@ -1,10 +1,10 @@
 // News list pages Next.js serves itself (src/app/(bb)/bb-list). Each is checked against its WordPress
-// snapshot by src/components/site/PostList.test.tsx; other list URLs (e.g. year archives) still go to WordPress.
+// snapshot by src/components/site/PostList.test.tsx, except those added for CMS posts (`cms`); other list URLs (e.g. year archives) still go to WordPress.
 import manifest from './manifest.json';
 
-type Entry = { id: string; url: string; fixture: boolean };
+type Entry = { id: string; url: string; fixture: boolean; cms?: boolean };
 
-export const servedLists = (): Entry[] => (manifest as Entry[]).filter((e) => e.fixture);
+export const servedLists = (): Entry[] => (manifest as Entry[]).filter((e) => e.fixture || e.cms);
 
 const key = (p: string) => {
   try {

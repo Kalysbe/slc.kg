@@ -40,5 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# originals of the CMS media library (the images in use are copied to public/ by the news export)
+/cms-media/
+
 # visual comparison output
 /visual-diff/
