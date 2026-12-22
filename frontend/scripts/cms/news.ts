@@ -1,0 +1,100 @@
+// News between the site's content files and the CMS (Payload, collection "news").
+//
+//   npm run cms:news -- import   src/content/posts/*.json → CMS (by WordPress id; safe to repeat)
+//   npm run cms:news -- export   published news in the CMS → src/content/posts (then rebuild the site)
+//
+// Needs DATABASE_URL and PAYLOAD_SECRET (frontend/.env.local). `import` also reads Polylang's
+// translation groups from the local WordPress database (docker container slc-local-db-1) when it runs.
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { getPayload } from 'payload';
+import config from '../../src/payload.config.ts';
+import { docToPost, manifestOf, postToDoc, translationGroups, type NewsDoc } from '../../src/cms/newsMapping.ts';
+import type { Post, PostEntry } from '../../src/content/posts/load.ts';
+
+const POSTS_DIR = path.resolve(import.meta.dirname, '..', '..', 'src', 'content', 'posts');
+const LANGS = ['ky', 'ru', 'en'] as const;
+const readJson = <T>(file: string): T => JSON.parse(fs.readFileSync(file, 'utf8'));
+const writeJson = (file: string, value: unknown) => fs.writeFileSync(file, JSON.stringify(value, null, 1) + '\n');
+
+function wpTranslationGroups(): Map<number, string> {
+  const sql = "SELECT t.slug, tt.description FROM wp_term_taxonomy tt JOIN wp_terms t USING(term_id) WHERE tt.taxonomy='post_translations'";
+  try {
+    const out = execFileSync('docker', ['exec', process.env.WP_DB_CONTAINER ?? 'slc-local-db-1', 'mariadb', '-uroot', '-proot', '-N', 'slc_db', '-e', sql], { encoding: 'utf8' });
+    return translationGroups(out.trim().split('\n').filter(Boolean).map((l) => {
+      const [group, description] = l.split('\t');
+      return { group, description };
+    }));
+  } catch {
+    console.warn('! WordPress database not reachable: translation groups left empty');
+    return new Map();
+  }
+}
+
+async function importNews() {
+  const payload = await getPayload({ config });
+  const entries = readJson<PostEntry[]>(path.join(POSTS_DIR, 'manifest.json'));
+  const groups = wpTranslationGroups();
+  let created = 0;
+  let updated = 0;
+  for (const e of entries) {
+    const post = readJson<Post>(path.join(POSTS_DIR, e.lang, `${e.wpId}.json`));
+    const data = postToDoc(post, groups.get(post.wpId));
+    const found = await payload.find({ collection: 'news', where: { wpId: { equals: post.wpId } }, limit: 1, depth: 0, overrideAccess: true });
+    if (found.docs[0]) {
+      await payload.update({ collection: 'news', id: found.docs[0].id, data: data as never, overrideAccess: true });
+      updated++;
+    } else {
+      await payload.create({ collection: 'news', data: data as never, overrideAccess: true });
+      created++;
+    }
+  }
+  console.log(`news import: ${created} created, ${updated} updated (of ${entries.length})`);
+}
+
+async function exportNews() {
+  const payload = await getPayload({ config });
+  const { docs } = await payload.find({
+    collection: 'news',
+    where: { _status: { equals: 'published' } },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const posts: Post[] = [];
+  for (const doc of docs as unknown as NewsDoc[]) {
+    try {
+      posts.push(docToPost(doc));
+    } catch (err) {
+      console.warn(`! skipped: ${(err as Error).message}`);
+    }
+  }
+  const oldManifest = readJson<PostEntry[]>(path.join(POSTS_DIR, 'manifest.json'));
+  const fixtures = new Set(oldManifest.filter((e) => e.fixture).map((e) => e.wpId));
+
+  const keep = new Set(posts.map((p) => `${p.lang}/${p.wpId}.json`));
+  let removed = 0;
+  for (const lang of LANGS) {
+    const dir = path.join(POSTS_DIR, lang);
+    fs.mkdirSync(dir, { recursive: true });
+    for (const f of fs.readdirSync(dir)) {
+      if (f.endsWith('.json') && !keep.has(`${lang}/${f}`)) {
+        fs.unlinkSync(path.join(dir, f));
+        removed++;
+      }
+    }
+  }
+  for (const p of posts) writeJson(path.join(POSTS_DIR, p.lang, `${p.wpId}.json`), p);
+  writeJson(path.join(POSTS_DIR, 'manifest.json'), manifestOf(posts, fixtures));
+  console.log(`news export: ${posts.length} written, ${removed} removed → src/content/posts (rebuild the site to publish)`);
+}
+
+const command = process.argv[2];
+if (command === 'import') await importNews();
+else if (command === 'export') await exportNews();
+else {
+  console.error('usage: npm run cms:news -- import|export');
+  process.exitCode = 1;
+}
+process.exit();

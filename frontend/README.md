@@ -190,3 +190,47 @@ npm run visual:compare -- /ru/home/
 ### Переменные окружения
 - `LEGACY_ORIGIN` — адрес WordPress (по умолчанию `http://localhost:8080`)
 - `NEXT_PUBLIC_SITE_URL` — публичный адрес сайта для canonical/OG (по умолчанию `https://slc.kg`)
+- `DATABASE_URL`, `PAYLOAD_SECRET` — админка (см. ниже); локально в `frontend/.env.local`
+
+## Админка (Payload CMS)
+
+Админка — http://localhost:3000/admin (интерфейс на русском), её API — `/cms-api`. База — PostgreSQL
+(сервис `cms-db` в `../docker-compose.local.yml`, пароль `SLC_CMS_DB_PASSWORD` в `../.env`).
+
+```powershell
+docker compose -f ../docker-compose.local.yml up -d cms-db
+# frontend/.env.local:
+#   DATABASE_URL=postgres://slc_cms:<SLC_CMS_DB_PASSWORD>@127.0.0.1:5433/slc_cms
+#   PAYLOAD_SECRET=<длинная случайная строка>
+npm run dev            # при первом входе /admin предлагает создать пользователя — он станет администратором
+```
+
+| Что | Где |
+|---|---|
+| Конфигурация | `src/payload.config.ts` |
+| Коллекции | `src/cms/collections/` — `Users` (роли), `News` (новости, с черновиками и версиями) |
+| Роли и права | `src/cms/access.ts`: администратор, редактор (публикует), автор (только черновики), оператор заявок |
+| Маршруты админки | `src/app/(payload)/` — отдельный корневой layout |
+| Новости ↔ файлы сайта | `src/cms/newsMapping.ts`, `scripts/cms/news.ts` |
+
+**Новости пока попадают на сайт через файлы**, как остальной контент:
+
+```powershell
+npm run cms:news -- import    # src/content/posts → админка (по id WordPress; можно повторять)
+npm run cms:news -- export    # опубликованные новости из админки → src/content/posts, затем пересборка
+```
+
+`newsMapping.test.ts` проверяет, что каждая из 104 новостей проходит путь «файл → админка → файл» без единого
+изменённого байта (с учётом того, что PostgreSQL `jsonb` переставляет ключи: поэтому `head` хранится текстом).
+
+Особенности:
+- Импорты в `payload.config.ts` и `src/cms/` — с расширением `.ts`: CLI Payload запускается без tsx
+  (`npm run payload -- <команда>`, флаг `--disable-transpile`), потому что tsx на кириллическом пути проекта
+  загружает модули дважды (`undici`: `Illegal constructor`). По той же причине выключена автогенерация типов:
+  после изменения коллекций — `npm run payload -- generate:types` и `npm run payload -- generate:importmap`.
+- Схема базы в разработке создаётся автоматически (push). Для боевой базы нужны миграции
+  (`npm run payload -- migrate:create`) — ещё не настроены.
+
+Ещё не сделано: визуальный редактор текста (сейчас поле HTML), медиатека (обложки — id вложений WordPress),
+новые новости из админки не выводятся на сайт (у них нет данных шапки страницы `head`, которые сейчас берутся
+из WordPress), страницы и остальные разделы, вывод на сайт без пересборки, двухфакторный вход.

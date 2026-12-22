@@ -83,8 +83,11 @@ export function mediaRewrite(request: NextRequest, uploadsDir = process.env.UPLO
   return NextResponse.rewrite(new URL(`/bb-media/${p.slice(UPLOADS.length)}${request.nextUrl.search}`, request.url));
 }
 
-/** Addresses Next.js serves itself besides the rewrites above: home pages, API, internal routes, files. */
-const OWN_ROUTES = /^\/(?:ru\/home\/|en\/home-english\/|api\/|bb-[\w-]+\/)?$|^\/(?:api|bb-[\w-]+)\/|\.[\w]+$/;
+/**
+ * Addresses Next.js serves itself besides the rewrites above: home pages, API, internal routes, files,
+ * and the admin panel with its API (/admin, /cms-api).
+ */
+const OWN_ROUTES = /^\/(?:ru\/home\/|en\/home-english\/|api\/|bb-[\w-]+\/)?$|^\/(?:api|bb-[\w-]+|admin|cms-api)(?:\/|$)|\.[\w]+$/;
 
 export const ownRoute = (pathname: string) => OWN_ROUTES.test(pathname);
 

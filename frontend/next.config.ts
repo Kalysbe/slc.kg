@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { withPayload } from '@payloadcms/next/withPayload';
 
 // The WordPress site that still serves everything not yet migrated (pages, media, admin-ajax).
 const LEGACY_ORIGIN = process.env.LEGACY_ORIGIN ?? 'http://localhost:8080';
@@ -29,4 +30,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// withPayload: the admin panel (Payload CMS, src/payload.config.ts) at /admin.
+export default withPayload(nextConfig);

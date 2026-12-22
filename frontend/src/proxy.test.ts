@@ -30,11 +30,11 @@ describe('isBlockedPath', () => {
 
 // Without WordPress (LEGACY_ORIGIN=none) every address Next.js does not serve gets the 404 page.
 describe('ownRoute', () => {
-  it.each(['/', '/ru/home/', '/en/home-english/', '/api/leasing-schedule/', '/bb-404/ru/', '/favicon.ico', '/wp-content/themes/avantage/style.css'])(
+  it.each(['/', '/ru/home/', '/en/home-english/', '/api/leasing-schedule/', '/bb-404/ru/', '/favicon.ico', '/wp-content/themes/avantage/style.css', '/admin', '/admin/', '/admin/collections/news/', '/cms-api/users/me'])(
     'serves %s itself',
     (p) => expect(ownRoute(p)).toBe(true),
   );
-  it.each(['/ru/nope/', '/nope/', '/en/home/', '/ru/home/extra/', '/apis/'])('leaves %s to the 404 page', (p) => expect(ownRoute(p)).toBe(false));
+  it.each(['/ru/nope/', '/nope/', '/en/home/', '/ru/home/extra/', '/apis/', '/administrator/', '/ru/admin/'])('leaves %s to the 404 page', (p) => expect(ownRoute(p)).toBe(false));
 });
 
 describe('notFoundRewrite', () => {
