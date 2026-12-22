@@ -4,7 +4,10 @@
 // Explicit .ts extensions: also loaded by scripts/cms/news.ts under Node's own TypeScript support.
 import type { Post, PostEntry, PostTerm } from '../content/posts/load.ts';
 import type { Lang } from '../content/types.ts';
-import { PREFIX, currentHead, type HeadContext, type Translations } from './postHead.ts';
+import { PREFIX, currentHead, type ArticleKind, type HeadContext, type Translations } from './postHead.ts';
+import { richTextToHtml, type RichText } from './richText.ts';
+
+export type { ArticleKind };
 import { asciiSlug } from './slug.ts';
 import { MEDIA_ID_BASE } from './mediaMapping.ts';
 
@@ -22,7 +25,12 @@ export type NewsDoc = {
   date: string;
   translationGroup?: string | null;
   url: string;
-  content: string;
+  /** Which text field is used: `body` (visual editor) or `content` (HTML, imported posts). */
+  format?: 'visual' | 'html' | null;
+  body?: RichText | null;
+  content?: string | null;
+  /** Written by hand (projects); otherwise made from the text. */
+  excerpt?: string | null;
   /** Cover from the media library (its CMS id); takes precedence over `thumbnail`. */
   cover?: number | null;
   /** Photos from the media library, shown after `gallery`. */
@@ -59,7 +67,9 @@ export function postToDoc(post: Post, translationGroup?: string): NewsDoc {
     date: siteDateToIso(post.date),
     translationGroup: translationGroup ?? null,
     url: post.url,
+    format: 'html',
     content: post.content,
+    excerpt: post.excerpt ?? null,
     thumbnail: post.thumbnail,
     gallery: post.gallery,
     categories: post.categories,
@@ -96,12 +106,13 @@ export function translationsByGroup(docs: NewsDoc[]): Map<string, Translations> 
   return out;
 }
 
-/** Address for a post saved without one: the site's permalink structure, /<lang>/YYYY/MM/DD/<title>/. */
-export function withUrl<T extends { url?: unknown; title?: unknown; lang?: unknown; date?: unknown }>(data: T): T {
+/** Address for an article saved without one, as the site builds them: /<lang>/YYYY/MM/DD/<title>/, projects /<lang>/cases/<title>/. */
+export function withUrl<T extends { url?: unknown; title?: unknown; lang?: unknown; date?: unknown }>(data: T, kind: ArticleKind = 'news'): T {
   if (data.url || typeof data.title !== 'string' || typeof data.date !== 'string' || !(String(data.lang) in PREFIX)) return data;
   const slug = asciiSlug(data.title).slice(0, 80).replace(/-+$/, '');
   if (!slug) return data;
-  return { ...data, url: `${PREFIX[data.lang as Lang]}/${isoToSiteDate(data.date).slice(0, 10).replaceAll('-', '/')}/${slug}/` };
+  const section = kind === 'project' ? 'cases' : isoToSiteDate(data.date).slice(0, 10).replaceAll('-', '/');
+  return { ...data, url: `${PREFIX[data.lang as Lang]}/${section}/${slug}/` };
 }
 
 /** Same field order as scripts/legacy/export-posts.mjs writes, so exported files diff cleanly. */
@@ -112,10 +123,11 @@ export function docToPost(doc: NewsDoc, ctx: HeadContext = {}): Post {
     url: doc.url,
     date: isoToSiteDate(doc.date),
     title: doc.title,
-    content: doc.content,
+    content: doc.format === 'visual' && doc.body ? richTextToHtml(doc.body, ctx.attachment) : (doc.content ?? ''),
+    ...(doc.excerpt && { excerpt: doc.excerpt }),
     thumbnail: doc.cover ? MEDIA_ID_BASE + doc.cover : (doc.thumbnail ?? null),
     gallery: [...(doc.gallery ?? []), ...(doc.photos ?? []).map((id) => MEDIA_ID_BASE + id)],
-    categories: (doc.categories?.length ? doc.categories : [NEWS_CATEGORY[doc.lang]]).map(term),
+    categories: (doc.categories?.length || ctx.kind === 'project' ? (doc.categories ?? []) : [NEWS_CATEGORY[doc.lang]]).map(term),
     tags: (doc.tags ?? []).map(term),
   };
   return { ...post, head: currentHead(post, doc.head ? JSON.parse(doc.head) : null, ctx) };

@@ -274,6 +274,32 @@ export function iconHtml(icon: string, text = '', url = '', urlTitle = '', targe
   return h('a', { href: link, target: target !== '' ? target : '_self', title: title !== '' ? title : undefined, ...attrs }, inner);
 }
 
+/** The theme's own version of the element (themes/avantage/bold-page-builder/content_elements/bt_bb_icon). */
+export const icon: ElementRenderer = (node) => {
+  const a = atts(node, {
+    icon: '', text: '', url: '', url_title: '', target: '', color_scheme: '', style: '', size: '', shape: '', align: '',
+    colored_icon: 'no_icon', colored_icon_color_scheme: '', vertical_position: '',
+  });
+  if (a.colored_icon !== '' && a.colored_icon !== 'no_icon') throw new UnsupportedError('bt_bb_icon colored_icon');
+  const c = new Classes(['bt_bb_icon']);
+  if (a.el_class !== '') c.add(a.el_class);
+  let style = a.el_style;
+  const scheme = colorScheme(a.color_scheme);
+  if (scheme?.colors) style += `; --icon-primary-color:${scheme.colors[0]}; --icon-secondary-color:${scheme.colors[1]};`;
+  if (scheme) c.add(`bt_bb_color_scheme_${scheme.id}`);
+  if (a.style !== '') c.add(`bt_bb_style_${a.style}`);
+  c.dataOverride('size', a.size);
+  if (a.shape !== '') c.add(`bt_bb_shape_${a.shape}`);
+  c.dataOverride('align', a.align);
+  if (a.vertical_position !== '') c.add(`bt_bb_vertical_position_${a.vertical_position}`);
+  c.animation(node).hidden(a.responsive);
+  return h(
+    'div',
+    { ...version(node), id: a.el_id || undefined, class: c.toString(), style: style || undefined, 'data-bt-override-class': c.overrideAttr() },
+    iconHtml(a.icon, a.text, decodeEntities(a.url), a.url_title, a.target),
+  );
+};
+
 export const service: ElementRenderer = (node) => {
   const a = atts(node, {
     icon: '', title: '', html_tag: 'div', text: '', url: '', target: '', color_scheme: '', style: '', size: '', shape: '', align: '',

@@ -45,7 +45,7 @@ describe.each(cases)('projects section $lang', ({ lang, Legacy }) => {
     expect(legacy).toMatch(GRID);
     const expected = legacy.replace(GRID, (_, open, sizer) => `${open}>${sizer}${fixture(lang)}</div>`);
 
-    const actual = normalizedHtml(<ProjectsSection content={homeProjects[lang]} />, normalization);
+    const actual = normalizedHtml(<ProjectsSection content={homeProjects(lang)} />, normalization);
     expect(actual).toBe(normalizeHtml(expected, normalization));
   });
 });
@@ -57,7 +57,7 @@ describe.each([
   { lang: 'en', Legacy: EnSection07 },
 ] as const)('news section $lang', ({ lang, Legacy }) => {
   it('matches WordPress markup', () => {
-    const content = { ...homeNews[lang], news: newsItems(wordpressNews.ofLang(lang)) };
+    const content = { ...homeNews(lang), news: newsItems(wordpressNews.ofLang(lang)) };
     expect(normalizedHtml(<NewsSection content={content} />, normalization)).toBe(normalizedHtml(<Legacy />, normalization));
   });
 });

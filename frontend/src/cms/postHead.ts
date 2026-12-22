@@ -8,7 +8,9 @@ import { TYPOGRAPHY, wptexturize } from '../components/bb/engine/formatting.ts';
 
 /** URLs of the post's published language versions. */
 export type Translations = Partial<Record<Lang, string>>;
-export type HeadContext = { translations?: Translations; attachment?: (id: number) => Attachment | undefined };
+/** News posts and completed projects ("portfolio" posts) have different headline sections. */
+export type ArticleKind = 'news' | 'project';
+export type HeadContext = { kind?: ArticleKind; translations?: Translations; attachment?: (id: number) => Attachment | undefined };
 type Head = Post['head'];
 type PostData = Omit<Post, 'head'>;
 
@@ -41,13 +43,15 @@ const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 const uploadsUrl = (a: Attachment) => `/wp-content/uploads/${a.file}`;
 
 /** The theme's headline section: cover as background, category, title, date. */
-export function contentPrefix(post: PostData, cover?: Attachment): string {
+export function contentPrefix(post: PostData, cover?: Attachment, kind: ArticleKind = 'news'): string {
   // Decoded before escaping: the typographic quotes wptexturize adds are plain characters on the page.
   const title = escapeHtml(decode(wptexturize(post.title, TYPOGRAPHY[post.lang])));
   const date = post.date.slice(0, 10).split('-').reverse().join('.');
   const categories = post.categories
     .map((c) => `<a href="${PREFIX[post.lang]}/category/${escapeHtml(c.slug)}/" class="btArticleCategory ${escapeHtml(c.slug)}">${escapeHtml(c.name)}</a>`)
     .join('');
+  // Under a project's title: its hand-written excerpt (nl2br, as in the theme).
+  const lead = kind === 'project' && post.excerpt ? escapeHtml(decode(post.excerpt)).replace(/\r\n|\n|\r/g, '<br />$&') : '';
   const image = cover
     ? {
         cls: ' bt_bb_background_image bt_bb_background_overlay_light_solid bt_bb_parallax',
@@ -57,10 +61,10 @@ export function contentPrefix(post: PostData, cover?: Attachment): string {
   return (
     `\n\t\t<section class="bt_bb_section gutter bt_bb_vertical_align_top btPageHeadline${image.cls} btLightSkin "${image.attrs}>` +
     '<div class="bt_bb_port port"><div class="bt_bb_cell"><div class="bt_bb_cell_inner"><div class = "bt_bb_row"><div class="bt_bb_column"><div class="bt_bb_column_content">' +
-    '<header class="bt_bb_headline bt_bb_dash_top bt_bb_superheadline bt_bb_superheadline_outside bt_bb_subheadline bt_bb_size_large" data-bt-override-class="{}">' +
-    `<div class="bt_bb_headline_superheadline_outside"><span class="bt_bb_headline_superheadline"><span class="btBreadCrumbs"><span class="btArticleCategories">${categories}</span></span></span></div>` +
+    `<header class="bt_bb_headline bt_bb_dash_top bt_bb_superheadline bt_bb_superheadline_outside${kind === 'news' || lead ? ' bt_bb_subheadline' : ''} bt_bb_size_large" data-bt-override-class="{}">` +
+    `<div class="bt_bb_headline_superheadline_outside"><span class="bt_bb_headline_superheadline"><span class="btBreadCrumbs">${kind === 'news' ? `<span class="btArticleCategories">${categories}</span>` : ''}</span></span></div>` +
     `<h1 class="bt_bb_headline_tag"><span class="bt_bb_headline_content"><span>${title}</span></span></h1>` +
-    `<div class="bt_bb_headline_subheadline"><span class="btArticleDate">${date}</span></div></header>` +
+    `${kind === 'news' ? `<div class="bt_bb_headline_subheadline"><span class="btArticleDate">${date}</span></div>` : lead && `<div class="bt_bb_headline_subheadline">${lead}</div>`}</header>` +
     '</div><!-- /rowItemContent --></div><!-- /rowItem --></div><!-- /boldRow --></div><!-- boldCellInner --></div><!-- boldCell --></div><!-- port --></section>\t\t'
   );
 }
@@ -82,14 +86,14 @@ export const alternatesOf = (t: Translations): Record<string, string> => {
 export const langLinksOf = (lang: Lang, t: Translations, fallback: Translations = HOME): Head['langLinks'] =>
   LANGS.map((l) => ({ hreflang: l, href: t[l] ?? fallback[l] ?? HOME[l], current: l === lang }));
 
-function jsonLd(post: PostData, title: string, description: string, cover?: Attachment): string {
+function jsonLd(post: PostData, title: string, description: string, cover?: Attachment, kind: ArticleKind = 'news'): string {
   const url = SITE + post.url;
   const datePublished = `${post.date.replace(' ', 'T')}+06:00`;
   const image = cover && SITE + uploadsUrl(cover);
   const inLanguage = post.lang === 'ky' ? 'ky-KG' : HTML_LANG[post.lang];
   const organization = { '@type': 'Organization', '@id': `${SITE}/#organization`, name: SITE_NAME, url: `${SITE}/` };
   const graph = [
-    {
+    ...(kind === 'project' ? [] : [{
       '@type': 'Article',
       '@id': `${url}#article`,
       isPartOf: { '@id': url },
@@ -102,7 +106,7 @@ function jsonLd(post: PostData, title: string, description: string, cover?: Atta
       ...(image && { image: { '@id': `${url}#primaryimage` }, thumbnailUrl: image }),
       articleSection: post.categories.map((c) => c.name),
       inLanguage,
-    },
+    }]),
     { '@type': 'WebPage', '@id': url, url, name: `${title} - ${SITE_NAME}`, datePublished, breadcrumb: { '@id': `${url}#breadcrumb` }, inLanguage },
     ...(cover ? [{ '@type': 'ImageObject', '@id': `${url}#primaryimage`, url: image, contentUrl: image, width: cover.width, height: cover.height }] : []),
     {
@@ -110,8 +114,8 @@ function jsonLd(post: PostData, title: string, description: string, cover?: Atta
       '@id': `${url}#breadcrumb`,
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Главная страница', item: SITE + HOME[post.lang] },
-        { '@type': 'ListItem', position: 2, name: BLOG[post.lang].name, item: SITE + BLOG[post.lang].url },
-        { '@type': 'ListItem', position: 3, name: title },
+        ...(kind === 'project' ? [] : [{ '@type': 'ListItem', position: 2, name: BLOG[post.lang].name, item: SITE + BLOG[post.lang].url }]),
+        { '@type': 'ListItem', position: kind === 'project' ? 2 : 3, name: title },
       ],
     },
     organization,
@@ -121,10 +125,10 @@ function jsonLd(post: PostData, title: string, description: string, cover?: Atta
 }
 
 /** Body classes of a single post: the same on every post of the site but for the id. */
-export const bodyClass = (wpId: number) =>
-  `wp-singular post-template-default single single-post postid-${wpId} single-format-standard wp-theme-avantage bt_bb_plugin_active ` +
+export const bodyClass = (wpId: number, kind: ArticleKind = 'news') =>
+  `wp-singular ${kind === 'news' ? `post-template-default single single-post postid-${wpId} single-format-standard` : `portfolio-template-default single single-portfolio postid-${wpId}`} wp-theme-avantage bt_bb_plugin_active ` +
   'bt_bb_fe_preview_toggle btHeadingStyle_default btHasAltLogo btMenuVerticalLeftEnabled btStickyEnabled btHideMenu btLightSkin btBelowMenu ' +
-  'noBodyPreloader btHardRoundedButtons btAccentLightHeader btWithSidebar btSidebarRight btShopSaleTagDesignRound elementor-default elementor-kit-6023';
+  `noBodyPreloader btHardRoundedButtons btAccentLightHeader ${kind === 'news' ? 'btWithSidebar btSidebarRight' : 'btNoSidebar'} btShopSaleTagDesignRound elementor-default elementor-kit-6023`;
 
 export function postHead(post: PostData, ctx: HeadContext = {}): Head {
   const cover = post.thumbnail ? ctx.attachment?.(post.thumbnail) : undefined;
@@ -133,7 +137,7 @@ export function postHead(post: PostData, ctx: HeadContext = {}): Head {
   const pageTitle = `${title} - ${SITE_NAME}`;
   const description = excerpt(post.content);
   return {
-    contentPrefix: contentPrefix(post, cover),
+    contentPrefix: contentPrefix(post, cover, ctx.kind),
     meta: {
       title: pageTitle,
       description: '',
@@ -157,9 +161,9 @@ export function postHead(post: PostData, ctx: HeadContext = {}): Head {
       },
       twitter: { card: 'summary_large_image' },
     },
-    jsonLd: [jsonLd(post, title, description, cover)],
+    jsonLd: [jsonLd(post, title, description, cover, ctx.kind)],
     htmlAttrs: { lang: HTML_LANG[post.lang], 'data-bt-theme': 'Avantage 2.5.7' },
-    bodyClass: bodyClass(post.wpId),
+    bodyClass: bodyClass(post.wpId, ctx.kind),
     pageWrapAttrs: { className: 'btPageWrap', id: 'top' },
     langLinks: langLinksOf(post.lang, translations),
   };

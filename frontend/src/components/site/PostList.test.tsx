@@ -16,7 +16,7 @@ const normalization: NormalizeOptions = {
 };
 
 describe('news lists', () => {
-  it.each(listEntries.filter((e) => e.fixture))('$lang $url matches WordPress', (e) => {
+  it.each(listEntries().filter((e) => e.fixture))('$lang $url matches WordPress', (e) => {
     const actual = normalizedHtml(
       <PostListHolder posts={listPosts(e, wordpressNews.ofLang(e.lang))} allPosts={wordpressNews.ofLang(e.lang)} base={listBase(e)} page={e.page} lang={e.lang} currentMonth={e.kind === 'month' ? e.key : undefined} />,
       normalization,

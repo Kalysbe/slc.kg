@@ -6,7 +6,8 @@ import type { ReactNode } from 'react';
 import type { Lang } from '@/content/types';
 import type { Post } from '@/content/posts/load';
 import { renderNodes } from '@/components/bb/engine/render';
-import { wpautop, wptexturize, TYPOGRAPHY } from '@/components/bb/engine/formatting';
+import { wptexturize, TYPOGRAPHY } from '@/components/bb/engine/formatting';
+import { excerptText } from '@/lib/excerpt';
 import { postThumbnail } from '@/components/bb/engine/media';
 import { PostSidebar, postClasses } from './Post';
 
@@ -19,19 +20,8 @@ const PAGING: Record<Lang, { newer: string; older: string }> = {
 
 export const POSTS_PER_PAGE = 10;
 
-/** get_the_excerpt() for a post without a manual excerpt: 55 words of the rendered text, then "...". */
-export function autoExcerpt(post: Post): string {
-  const rendered = wpautop(wptexturize(post.content, TYPOGRAPHY[post.lang]));
-  const text = rendered
-    .replace(/<(script|style)[^>]*?>[\s\S]*?<\/\1>/gi, '')
-    .replace(/<[^>]*>/g, '')
-    .trim();
-  const words = text.split(/[\n\r\t ]+/).filter(Boolean);
-  return words.length > 55 ? `${words.slice(0, 55).join(' ')}...` : words.join(' ');
-}
-
 /** d.m.Y, the theme's date format. */
-const postDate = (p: Post) => `${p.date.slice(8, 10)}.${p.date.slice(5, 7)}.${p.date.slice(0, 4)}`;
+export const postDate = (p: { date: string }) => `${p.date.slice(8, 10)}.${p.date.slice(5, 7)}.${p.date.slice(0, 4)}`;
 
 /** One post card (views/post/list/standard.php). Headline and button are Bold Builder elements. */
 export function PostCard({ post }: { post: Post }) {
@@ -70,7 +60,7 @@ export function PostCard({ post }: { post: Post }) {
         <div className="post-card__body">
           <div className="btArticleHeadline">{headline}</div>
           <div className="post-card__excerpt btArticleContent">
-            <p>{decodeHtml(autoExcerpt(post))}</p>
+            <p>{excerptText(post)}</p>
           </div>
           <div className="post-card__footer btArticleShareEtc">
             <div className="btReadMoreColumn">{button}</div>
@@ -81,15 +71,10 @@ export function PostCard({ post }: { post: Post }) {
   );
 }
 
-/** The excerpt is HTML text (texturize leaves entities such as &#171;): decode for React. */
-function decodeHtml(s: string): string {
-  return s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&(nbsp|amp|lt|gt|quot);/g, (_, e) => ({ nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"' })[e as string]!);
-}
-
 /** boldthemes_pagination(): newer (previous page) on the left, older (next page) on the right. */
-function Pagination({ base, page, pages, lang }: { base: string; page: number; pages: number; lang: Lang }) {
+export function Pagination({ base, page, pages, lang, query = '' }: { base: string; page: number; pages: number; lang: Lang; /** "?s=…" on search pages. */ query?: string }) {
   if (pages <= 1) return null;
-  const href = (p: number) => (p === 1 ? base : `${base}page/${p}/`);
+  const href = (p: number) => (p === 1 ? base : `${base}page/${p}/`) + query;
   return (
     <div className="btPagination boldSection gutter ">
       <div className="port">

@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CollectionBeforeOperationHook, CollectionConfig, ImageSize } from 'payload';
 import { canPublish, canWrite } from '../access.ts';
+import { publishHooks } from '../publishHooks.ts';
 import { asciiSlug } from '../slug.ts';
 
 const DEVICE_NAME = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/i;
@@ -97,6 +98,7 @@ export const Media: CollectionConfig = {
     focalPoint: false,
   },
   hooks: {
+    ...publishHooks,
     beforeOperation: [prepareUpload],
     beforeValidate: [({ data, req }) => {
       if (data && req.file) {

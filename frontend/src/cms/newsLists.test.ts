@@ -4,8 +4,8 @@ import { listEntries } from '@/content/lists/load';
 import { wordpressNews } from '@/content/posts/load';
 import { PER_PAGE, withNewLists } from './newsLists';
 
-const wpLists = listEntries.filter((e) => !e.cms);
-const wpPosts = wordpressNews.entries.map((e) => wordpressNews.load(e.wpId)!);
+const wpLists = listEntries().filter((e) => !e.cms);
+const wpPosts = wordpressNews.entries().map((e) => wordpressNews.load(e.wpId)!);
 const ru = wpPosts.find((p) => p.lang === 'ru')!;
 const december = (n: number) => Array.from({ length: n }, () => ({ ...ru, date: '2026-12-22 10:00:00' }));
 

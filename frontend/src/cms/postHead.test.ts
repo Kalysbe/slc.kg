@@ -9,7 +9,7 @@ const translationsOf = (alternates: Record<string, string>) =>
 
 // The generated header is what WordPress printed, for every post it had.
 describe('page header computed from the post', () => {
-  it.each(wordpressNews.entries.map((e) => [e.lang, e.wpId] as const))('%s #%i equals WordPress', (_, id) => {
+  it.each(wordpressNews.entries().map((e) => [e.lang, e.wpId] as const))('%s #%i equals WordPress', (_, id) => {
     const { head, ...post } = wordpressNews.load(id)!;
     const mine = postHead(post, { translations: translationsOf(head.meta.alternates), attachment: cover });
     expect(mine.contentPrefix).toBe(head.contentPrefix);

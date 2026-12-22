@@ -3,7 +3,9 @@ import { ListLayout, listMetadata } from '@/legacy/bbPage';
 import { servedLists } from '@/content/lists/served';
 
 // Internal route: src/proxy.ts rewrites news list URLs here (own root layout, as for pages).
-export const dynamicParams = false;
+// New ids appear when the admin panel publishes; src/cms/publishHooks.ts then regenerates the pages. The
+// time limit covers a fresh deploy: its prebuilt pages do not know what was published before it.
+export const revalidate = 300;
 export const generateStaticParams = () => servedLists().map((e) => ({ id: e.id }));
 
 type Params = { params: Promise<{ id: string }> };

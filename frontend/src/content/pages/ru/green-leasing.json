@@ -1,0 +1,55 @@
+{
+ "wpId": 6036,
+ "url": "/ru/green-leasing/",
+ "head": {
+  "contentPrefix": "\n\t\t<section class=\"bt_bb_section gutter bt_bb_vertical_align_top btPageHeadline \" style=\"background-image:url()\" data-parallax=\"0.8\" data-parallax-offset=\"-300\"><div class=\"bt_bb_port port\"><div class=\"bt_bb_cell\"><div class=\"bt_bb_cell_inner\"><div class = \"bt_bb_row\"><div class=\"bt_bb_column\"><div class=\"bt_bb_column_content\"><header class=\"bt_bb_headline bt_bb_dash_top bt_bb_superheadline bt_bb_superheadline_outside bt_bb_size_large\" data-bt-override-class=\"{}\"><div class=\"bt_bb_headline_superheadline_outside\"><span class=\"bt_bb_headline_superheadline\"><span class=\"btBreadCrumbs\"><span><a href=\"/ru/home/\">Главная</a></span></span></span></div><h1 class=\"bt_bb_headline_tag\"><span class=\"bt_bb_headline_content\"><span>Green leasing</span></span></h1></header></div><!-- /rowItemContent --></div><!-- /rowItem --></div><!-- /boldRow --></div><!-- boldCellInner --></div><!-- boldCell --></div><!-- port --></section>\t\t",
+  "meta": {
+   "title": "Green leasing - ОАО ГЛК",
+   "description": "",
+   "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+   "canonical": "/ru/green-leasing/",
+   "alternates": {},
+   "openGraph": {
+    "locale": "ru_RU",
+    "type": "article",
+    "title": "Green leasing - ОАО ГЛК",
+    "url": "https://slc.kg/ru/green-leasing/",
+    "site_name": "ОАО ГЛК"
+   },
+   "twitter": {
+    "card": "summary_large_image"
+   }
+  },
+  "jsonLd": [
+   "{\n\t    \"@context\": \"https://schema.org\",\n\t    \"@graph\": [\n\t        {\n\t            \"@type\": \"WebPage\",\n\t            \"@id\": \"https://slc.kg/ru/green-leasing/\",\n\t            \"url\": \"https://slc.kg/ru/green-leasing/\",\n\t            \"name\": \"Green leasing - ОАО ГЛК\",\n\t            \"isPartOf\": {\n\t                \"@id\": \"https://slc.kg/ru/home/#website\"\n\t            },\n\t            \"datePublished\": \"2026-01-19T07:57:06+00:00\",\n\t            \"breadcrumb\": {\n\t                \"@id\": \"https://slc.kg/ru/green-leasing/#breadcrumb\"\n\t            },\n\t            \"inLanguage\": \"ru-RU\",\n\t            \"potentialAction\": [\n\t                {\n\t                    \"@type\": \"ReadAction\",\n\t                    \"target\": [\n\t                        \"https://slc.kg/ru/green-leasing/\"\n\t                    ]\n\t                }\n\t            ]\n\t        },\n\t        {\n\t            \"@type\": \"BreadcrumbList\",\n\t            \"@id\": \"https://slc.kg/ru/green-leasing/#breadcrumb\",\n\t            \"itemListElement\": [\n\t                {\n\t                    \"@type\": \"ListItem\",\n\t                    \"position\": 1,\n\t                    \"name\": \"Главная страница\",\n\t                    \"item\": \"https://slc.kg/ru/home/\"\n\t                },\n\t                {\n\t                    \"@type\": \"ListItem\",\n\t                    \"position\": 2,\n\t                    \"name\": \"Green leasing\"\n\t                }\n\t            ]\n\t        },\n\t        {\n\t            \"@type\": \"WebSite\",\n\t            \"@id\": \"https://slc.kg/ru/home/#website\",\n\t            \"url\": \"https://slc.kg/ru/home/\",\n\t            \"name\": \"ОАО ГЛК\",\n\t            \"description\": \"Государственная лизинговая компания\",\n\t            \"publisher\": {\n\t                \"@id\": \"https://slc.kg/ru/home/#organization\"\n\t            },\n\t            \"potentialAction\": [\n\t                {\n\t                    \"@type\": \"SearchAction\",\n\t                    \"target\": {\n\t                        \"@type\": \"EntryPoint\",\n\t                        \"urlTemplate\": \"https://slc.kg/ru/home/?s={search_term_string}\"\n\t                    },\n\t                    \"query-input\": {\n\t                        \"@type\": \"PropertyValueSpecification\",\n\t                        \"valueRequired\": true,\n\t                        \"valueName\": \"search_term_string\"\n\t                    }\n\t                }\n\t            ],\n\t            \"inLanguage\": \"ru-RU\"\n\t        },\n\t        {\n\t            \"@type\": \"Organization\",\n\t            \"@id\": \"https://slc.kg/ru/home/#organization\",\n\t            \"name\": \"ОАО ГЛК\",\n\t            \"url\": \"https://slc.kg/ru/home/\",\n\t            \"logo\": {\n\t                \"@type\": \"ImageObject\",\n\t                \"inLanguage\": \"ru-RU\",\n\t                \"@id\": \"https://slc.kg/ru/home/#/schema/logo/image/\",\n\t                \"url\": \"https://glk.quantex.kg/wp-content/uploads/2025/08/ru-dark.png\",\n\t                \"contentUrl\": \"https://glk.quantex.kg/wp-content/uploads/2025/08/ru-dark.png\",\n\t                \"width\": 1634,\n\t                \"height\": 418,\n\t                \"caption\": \"ОАО ГЛК\"\n\t            },\n\t            \"image\": {\n\t                \"@id\": \"https://slc.kg/ru/home/#/schema/logo/image/\"\n\t            }\n\t        }\n\t    ]\n\t}"
+  ],
+  "htmlAttrs": {
+   "lang": "ru-RU",
+   "data-bt-theme": "Avantage 2.5.7"
+  },
+  "bodyClass": "wp-singular page-template-default page page-id-6036 wp-theme-avantage bt_bb_plugin_active bt_bb_fe_preview_toggle btHeadingStyle_default btHasAltLogo btMenuVerticalLeftEnabled btStickyEnabled btHideMenu btLightSkin btBelowMenu noBodyPreloader btHardRoundedButtons btAccentLightHeader btNoSidebar btShopSaleTagDesignRound elementor-default elementor-kit-6023",
+  "pageWrapAttrs": {
+   "className": "btPageWrap",
+   "id": "top"
+  },
+  "langLinks": [
+   {
+    "hreflang": "ky",
+    "href": "/",
+    "current": false
+   },
+   {
+    "hreflang": "en",
+    "href": "/en/home-english/",
+    "current": false
+   },
+   {
+    "hreflang": "ru",
+    "href": "/ru/green-leasing/",
+    "current": true
+   }
+  ]
+ },
+ "content": [],
+ "text": ""
+}

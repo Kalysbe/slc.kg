@@ -22,7 +22,7 @@ const render = (id: number) => {
   return normalizedHtml(<PostHolder post={post} prev={prev} next={next} posts={wordpressNews.ofLang(post.lang)} />, normalization);
 };
 
-const entries = wordpressNews.entries;
+const entries = wordpressNews.entries();
 
 // React's server renderer adds <link rel="preload"> for images; hoisted into <head> in a page.
 const normalization: NormalizeOptions = {

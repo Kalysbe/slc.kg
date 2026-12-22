@@ -2,17 +2,11 @@
 // scripts/legacy/export-bb-pages.mjs. Rendered by src/components/bb/engine.
 import type { BbNode } from '@/components/bb/engine/shortcodes.mjs';
 import type { Lang } from '../types';
-import kyHome from './ky/home.json';
-import ruHome from './ru/home.json';
-import enHome from './en/home.json';
+import { readContent } from '../store';
 
 export type BbPage = { wpId: number; content: BbNode[] };
 
-export const homePage: Record<Lang, BbPage> = {
-  ky: kyHome as unknown as BbPage,
-  ru: ruHome as unknown as BbPage,
-  en: enHome as unknown as BbPage,
-};
+export const homePage = (lang: Lang) => readContent<BbPage>(`pages/${lang}/home.json`);
 
 /** Top-level sections of a page (text between them is whitespace). */
 export const sectionsOf = (page: BbPage) => page.content.filter((n) => typeof n !== 'string');

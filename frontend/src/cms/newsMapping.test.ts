@@ -32,7 +32,7 @@ function jsonbRoundTrip<T>(v: T): T {
 
 // Moving the news into the CMS must not change a single byte the site renders from.
 describe('every news post survives the trip through the CMS unchanged', () => {
-  it.each(postEntries.map((e) => e.wpId))('post %i', (id) => {
+  it.each(postEntries().map((e) => e.wpId))('post %i', (id) => {
     const post = loadPost(id)!;
     // Translations as the export finds them: the addresses WordPress printed as hreflang links.
     const { kir, en, ru } = post.head.meta.alternates;
@@ -42,8 +42,8 @@ describe('every news post survives the trip through the CMS unchanged', () => {
   });
 
   it('rebuilds the manifest exactly', () => {
-    const posts = postEntries.map((e) => loadPost(e.wpId)!);
-    const fixtures = new Set(postEntries.filter((e) => e.fixture).map((e) => e.wpId));
+    const posts = postEntries().map((e) => loadPost(e.wpId)!);
+    const fixtures = new Set(postEntries().filter((e) => e.fixture).map((e) => e.wpId));
     const file = fs.readFileSync(path.join(process.cwd(), 'src/content/posts/manifest.json'), 'utf8');
     expect(JSON.stringify(manifestOf(posts, fixtures), null, 1) + '\n').toBe(file.replace(/\r\n/g, '\n'));
   });

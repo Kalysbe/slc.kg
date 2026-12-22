@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { footer } from '@/content/footer';
-import { header } from '@/content/header';
+import { siteFooter } from '@/content/footer';
+import { siteHeader } from '@/content/header';
 import { boldBuilderNormalization, normalizeHtml, normalizedHtml } from '@/test/html';
 import { SiteFooter } from './Footer';
 import { imagesBefore } from '@/components/bb/engine/media';
@@ -20,7 +20,7 @@ const cases = [
 
 describe.each(cases)('footer $lang on $path', ({ lang, path, legacy }) => {
   it('matches WordPress markup', () => {
-    const actual = normalizedHtml(<SiteFooter content={footer[lang]} currentPath={path} homeHref={header[lang].homeHref} />, boldBuilderNormalization);
+    const actual = normalizedHtml(<SiteFooter content={siteFooter(lang)} currentPath={path} homeHref={siteHeader(lang).homeHref} />, boldBuilderNormalization);
     expect(actual).toBe(normalizedHtml(<legacy.SiteFooter />, boldBuilderNormalization));
   });
 });
@@ -36,13 +36,13 @@ describe('footer ky on an inner page', () => {
       .readFileSync(path.resolve(import.meta.dirname, '../../test/fixtures/footer/ky-biz-zhonundo.html'), 'utf8')
       .replace(/<!--[\s\S]*?-->/g, '');
     const url = '/%d0%b1%d0%b8%d0%b7-%d0%b6%d3%a9%d0%bd%d2%af%d0%bd%d0%b4%d3%a9/';
-    const actual = normalizedHtml(<SiteFooter content={footer.ky} currentPath={url} homeHref={header.ky.homeHref} imagesBefore={kyAboutImages} />, boldBuilderNormalization);
+    const actual = normalizedHtml(<SiteFooter content={siteFooter('ky')} currentPath={url} homeHref={siteHeader('ky').homeHref} imagesBefore={kyAboutImages} />, boldBuilderNormalization);
     expect(actual).toBe(normalizeHtml(wp, boldBuilderNormalization));
   });
 
   it('only differs from the imported home page footer in the bottom menu', () => {
     const strip = (html: string) => html.replace(/<footer[\s\S]*<\/footer>/, '');
-    const actual = normalizedHtml(<SiteFooter content={footer.ky} currentPath="/" homeHref={header.ky.homeHref} />, boldBuilderNormalization);
+    const actual = normalizedHtml(<SiteFooter content={siteFooter('ky')} currentPath="/" homeHref={siteHeader('ky').homeHref} />, boldBuilderNormalization);
     expect(strip(actual)).toBe(strip(normalizedHtml(<kyHome.SiteFooter />, boldBuilderNormalization)));
   });
 });
@@ -56,7 +56,7 @@ describe('footer on a news post (wpautop variant)', () => {
       .readFileSync(path.resolve(import.meta.dirname, '../../test/fixtures/footer/ru-post-6683.html'), 'utf8')
       .replace(/<!--[\s\S]*?-->/g, '');
     const actual = normalizedHtml(
-      <SiteFooter content={footer.ru} currentPath={post.url} homeHref={header.ru.homeHref} imagesBefore={contentImageCount(post)} autop />,
+      <SiteFooter content={siteFooter('ru')} currentPath={post.url} homeHref={siteHeader('ru').homeHref} imagesBefore={contentImageCount(post)} autop />,
       boldBuilderNormalization,
     );
     expect(actual).toBe(normalizeHtml(wp, boldBuilderNormalization));
@@ -64,7 +64,7 @@ describe('footer on a news post (wpautop variant)', () => {
 });
 
 describe('footer markup details the theme depends on', () => {
-  const html = normalizedHtml(<SiteFooter content={footer.ru} currentPath="/ru/home/" homeHref="/ru/home/" />);
+  const html = normalizedHtml(<SiteFooter content={siteFooter('ru')} currentPath="/ru/home/" homeHref="/ru/home/" />);
 
   it('mobile-only rows have no data-bb-version, so they stay hidden above 1400px', () => {
     const mobileRows = html.match(/<div [^>]*class="bt_bb_row[^"]*bt_bb_hidden_lg[^"]*"[^>]*>/g) ?? [];

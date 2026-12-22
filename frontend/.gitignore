@@ -45,3 +45,7 @@ next-env.d.ts
 
 # visual comparison output
 /visual-diff/
+
+# what the admin panel published (src/cms/publish.ts); documents sent with applications
+/cms-content/
+/cms-private/

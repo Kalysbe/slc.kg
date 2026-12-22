@@ -7,6 +7,14 @@
   "fixture": true
  },
  {
+  "wpId": 7055,
+  "lang": "en",
+  "url": "/en/%d1%83%d1%81%d1%82%d0%be%d0%b9%d1%87%d0%b8%d0%b2%d0%b0%d1%8f-%d1%80%d0%b0%d0%b7%d0%b2%d0%b8%d1%82%d0%b8%d1%8f-english/",
+  "name": "устойчивая-развития-english",
+  "fixture": true,
+  "plain": true
+ },
+ {
   "wpId": 4023,
   "lang": "en",
   "url": "/en/about-us-2/",
@@ -315,6 +323,14 @@
   "fixture": true
  },
  {
+  "wpId": 7025,
+  "lang": "ky",
+  "url": "/%d1%83%d1%81%d1%82%d0%be%d0%b9%d1%87%d0%b8%d0%b2%d0%b0%d1%8f-%d1%80%d0%b0%d0%b7%d0%b2%d0%b8%d1%82%d0%b8%d1%8f/",
+  "name": "устойчивая-развития",
+  "fixture": true,
+  "plain": true
+ },
+ {
   "wpId": 4188,
   "lang": "ky",
   "url": "/%d3%a9%d0%bd%d3%a9%d0%ba%d1%82%d3%a9%d1%88%d1%82%d3%a9%d1%80/",
@@ -327,6 +343,14 @@
   "url": "/ru/%d0%b0%d1%83%d0%ba%d1%86%d0%b8%d0%be%d0%bd/",
   "name": "аукцион",
   "fixture": true
+ },
+ {
+  "wpId": 6030,
+  "lang": "ru",
+  "url": "/ru/%d0%b6%d0%b0%d1%88%d1%8b%d0%bb-%d0%bb%d0%b8%d0%b7%d0%b8%d0%bd%d0%b3/",
+  "name": "жашыл-лизинг",
+  "fixture": true,
+  "plain": true
  },
  {
   "wpId": 3755,
@@ -376,6 +400,22 @@
   "url": "/ru/%d1%83%d1%81%d0%bb%d0%be%d0%b2%d0%b8%d1%8f-%d0%bb%d0%b8%d0%b7%d0%b8%d0%bd%d0%b3%d0%b0/",
   "name": "условия-лизинга",
   "fixture": true
+ },
+ {
+  "wpId": 7057,
+  "lang": "ru",
+  "url": "/ru/%d1%83%d1%81%d1%82%d0%be%d0%b9%d1%87%d0%b8%d0%b2%d0%b0%d1%8f-%d1%80%d0%b0%d0%b7%d0%b2%d0%b8%d1%82%d0%b8%d1%8f-%d1%80%d1%83%d1%81%d1%81%d0%ba%d0%b8%d0%b9/",
+  "name": "устойчивая-развития-русский",
+  "fixture": true,
+  "plain": true
+ },
+ {
+  "wpId": 7032,
+  "lang": "ru",
+  "url": "/ru/%d1%83%d1%81%d1%82%d0%be%d0%b9%d1%87%d0%b8%d0%b2%d0%be%d0%b5-%d1%80%d0%b0%d0%b7%d0%b2%d0%b8%d1%82%d0%b8%d0%b5/",
+  "name": "устойчивое-развитие",
+  "fixture": true,
+  "plain": true
  },
  {
   "wpId": 3422,
@@ -453,6 +493,14 @@
   "url": "/ru/gos-lizing/",
   "name": "gos-lizing",
   "fixture": true
+ },
+ {
+  "wpId": 6036,
+  "lang": "ru",
+  "url": "/ru/green-leasing/",
+  "name": "green-leasing",
+  "fixture": true,
+  "plain": true
  },
  {
   "wpId": 5999,

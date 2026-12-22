@@ -1,6 +1,8 @@
 // News between the site's content files and the CMS (Payload, collection "news").
 //
-//   npm run cms:news -- import   src/content/posts/*.json → CMS (by WordPress id; safe to repeat)
+//   npm run cms:news -- import   src/content/posts and src/content/cases → CMS (by WordPress id; safe to
+//                                repeat: records already in the CMS are left alone, --force overwrites them)
+//   npm run cms:news -- publish  everything published in the CMS → the running site (cms-content/)
 //   npm run cms:news -- export   published news in the CMS → src/content/posts (then rebuild the site)
 //
 // Needs DATABASE_URL and PAYLOAD_SECRET (frontend/.env.local). `import` also reads Polylang's
@@ -12,6 +14,8 @@ import { getPayload } from 'payload';
 import config from '../../src/payload.config.ts';
 import { docToPost, manifestOf, postToDoc, translationGroups, translationsByGroup, type NewsDoc } from '../../src/cms/newsMapping.ts';
 import { withNewLists } from '../../src/cms/newsLists.ts';
+import { publishSite } from '../../src/cms/publish.ts';
+import { mediaIdsOf } from '../../src/cms/richText.ts';
 import type { MediaDoc } from '../../src/cms/mediaMapping.ts';
 import { mediaDir } from '../../src/cms/collections/Media.ts';
 import { exportMedia } from './exportMedia.ts';
@@ -42,25 +46,28 @@ function wpTranslationGroups(): Map<number, string> {
   }
 }
 
-async function importNews() {
+async function importArticles(collection: 'news' | 'projects', dir: string, groups: Map<number, string>) {
   const payload = await getPayload({ config });
-  const entries = readJson<PostEntry[]>(path.join(POSTS_DIR, 'manifest.json'));
-  const groups = wpTranslationGroups();
+  const entries = readJson<PostEntry[]>(path.join(dir, 'manifest.json'));
+  const force = process.argv.includes('--force');
+  let skipped = 0;
   let created = 0;
   let updated = 0;
   for (const e of entries) {
-    const post = readJson<Post>(path.join(POSTS_DIR, e.lang, `${e.wpId}.json`));
+    if (!e.fixture) continue; // written in the CMS
+    const post = readJson<Post>(path.join(dir, e.lang, `${e.wpId}.json`));
     const data = postToDoc(post, groups.get(post.wpId));
-    const found = await payload.find({ collection: 'news', where: { wpId: { equals: post.wpId } }, limit: 1, depth: 0, overrideAccess: true });
-    if (found.docs[0]) {
-      await payload.update({ collection: 'news', id: found.docs[0].id, data: data as never, overrideAccess: true });
+    const found = await payload.find({ collection, where: { wpId: { equals: post.wpId } }, limit: 1, depth: 0, overrideAccess: true });
+    if (found.docs[0] && !force) skipped++;
+    else if (found.docs[0]) {
+      await payload.update({ collection, id: found.docs[0].id, data: data as never, overrideAccess: true });
       updated++;
     } else {
-      await payload.create({ collection: 'news', data: data as never, overrideAccess: true });
+      await payload.create({ collection, data: data as never, overrideAccess: true });
       created++;
     }
   }
-  console.log(`news import: ${created} created, ${updated} updated (of ${entries.length})`);
+  console.log(`${collection} import: ${created} created, ${updated} updated, ${skipped} already there`);
 }
 
 async function exportNews() {
@@ -75,7 +82,7 @@ async function exportNews() {
   const news = docs as unknown as NewsDoc[];
 
   // Library images the news use: copied into the site, then found by the posts through media.json.
-  const mediaIds = [...new Set(news.flatMap((d) => [...(d.cover ? [d.cover] : []), ...(d.photos ?? [])]))].sort((a, b) => a - b);
+  const mediaIds = [...new Set(news.flatMap((d) => [...(d.cover ? [d.cover] : []), ...(d.photos ?? []), ...(d.format === 'visual' ? mediaIdsOf(d.body) : [])]))].sort((a, b) => a - b);
   const images = mediaIds.length
     ? (await payload.find({ collection: 'media', where: { id: { in: mediaIds } }, sort: 'id', pagination: false, depth: 0, overrideAccess: true })).docs
     : [];
@@ -113,10 +120,14 @@ async function exportNews() {
 }
 
 const command = process.argv[2];
-if (command === 'import') await importNews();
+if (command === 'import') {
+  const groups = wpTranslationGroups();
+  await importArticles('news', POSTS_DIR, groups);
+  await importArticles('projects', path.join(ROOT, 'src', 'content', 'cases'), groups);
+} else if (command === 'publish') console.log(`published: release ${await publishSite(await getPayload({ config }))}`);
 else if (command === 'export') await exportNews();
 else {
-  console.error('usage: npm run cms:news -- import|export');
+  console.error('usage: npm run cms:news -- import [--force] | publish | export');
   process.exitCode = 1;
 }
 process.exit();

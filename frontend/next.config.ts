@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   // Content read from disk at render time (pages, posts, lists, projects) must ship with the server.
   outputFileTracingIncludes: { '/*': ['./src/content/**/*.json'] },
+  // Never part of the server build: what the admin panel stores, and local secrets.
+  outputFileTracingExcludes: { '/*': ['./cms-content/**', './cms-media/**', './cms-private/**', './.env*'] },
+  // The proxy buffers request bodies; past its default 10 MB, uploads to the media library would be cut off.
+  experimental: { proxyClientMaxBodySize: '25mb' },
   async rewrites() {
     return {
       beforeFiles: [],

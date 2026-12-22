@@ -5,6 +5,8 @@ import { servedListId } from '@/content/lists/served';
 import { servedCaseId } from '@/content/cases/served';
 import { sitemapNames } from '@/lib/sitemap';
 import { feedId } from '@/lib/feeds';
+import { legacyRedirect } from '@/lib/redirects';
+import { searchRequest } from '@/lib/searchRequest';
 
 /**
  * Security filter in front of the WordPress fallback (see next.config.ts).
@@ -38,6 +40,9 @@ export function proxy(request: NextRequest) {
   // Media files from UPLOADS_DIR instead of WordPress (only image/document types, see src/lib/media.ts).
   const media = mediaRewrite(request);
   if (media) return media;
+  // Site search. The query segment starts with "_" so that an empty query is still a segment.
+  const s = searchRequest(request.nextUrl.pathname, request.nextUrl.searchParams);
+  if (s) return NextResponse.rewrite(new URL(`/bb-search/${s.lang}/${s.page}/_${encodeURIComponent(s.query)}/`, request.url));
   // Pages rendered by the Bold Builder engine: served by Next.js under their WordPress URL.
   const id = servedPageId(request.nextUrl.pathname);
   if (id !== undefined) return NextResponse.rewrite(new URL(`/bb-page/${id}/`, request.url));
@@ -50,6 +55,9 @@ export function proxy(request: NextRequest) {
   // Completed project pages.
   const caseId = servedCaseId(request.nextUrl.pathname);
   if (caseId !== undefined) return NextResponse.rewrite(new URL(`/bb-case/${caseId}/`, request.url));
+  // Old addresses WordPress sends on to the present ones.
+  const moved = request.method === 'GET' || request.method === 'HEAD' ? legacyRedirect(request.nextUrl.pathname) : null;
+  if (moved) return NextResponse.redirect(new URL(moved + request.nextUrl.search, request.url), 301);
   if (process.env.LEGACY_ORIGIN === 'none') {
     // The Kyrgyzstan map's AJAX requests (see src/app/api/kmap).
     if (kmapAjax(request)) return NextResponse.rewrite(new URL(`/api/kmap/${request.nextUrl.search}`, request.url));
@@ -76,12 +84,12 @@ export function sitemapRoute(request: NextRequest) {
 }
 
 const UPLOADS = '/wp-content/uploads/';
-/** Images from the CMS media library are part of the build (public/), not of the WordPress uploads. */
+/** Images from the CMS media library: always Next.js' own (src/app/bb-media), never WordPress'. */
 const CMS_UPLOADS = `${UPLOADS}cms/`;
 
 export function mediaRewrite(request: NextRequest, uploadsDir = process.env.UPLOADS_DIR) {
   const p = request.nextUrl.pathname;
-  if (!uploadsDir || !p.startsWith(UPLOADS) || p.startsWith(CMS_UPLOADS)) return null;
+  if (!p.startsWith(UPLOADS) || (!uploadsDir && !p.startsWith(CMS_UPLOADS))) return null;
   return NextResponse.rewrite(new URL(`/bb-media/${p.slice(UPLOADS.length)}${request.nextUrl.search}`, request.url));
 }
 
@@ -104,6 +112,7 @@ export function notFoundRewrite(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except Next's own assets.
-  matcher: '/((?!_next/).*)',
+  // Everything except Next's own assets and the application form's endpoint (src/app/wp-json), whose
+  // uploads the proxy would buffer in memory.
+  matcher: '/((?!_next/|wp-json/contact-form-7/v1/contact-forms/).*)',
 };

@@ -83,12 +83,15 @@ export function PostMedia({ images }: { images: number[] }) {
   );
 }
 
-/** the_content: wptexturize, wpautop, wrapped by Bold Builder (posts are not built with it). */
+/** the_content: wptexturize, wpautop. */
+export const PostText = ({ content, lang }: { content: string; lang: Lang }) => html(addImageDecoding(wpautop(wptexturize(content, TYPOGRAPHY[lang]))));
+
+/** Post text wrapped by Bold Builder (posts are not built with it). */
 export function PostContent({ content, lang }: { content: string; lang: Lang }) {
   return (
     <>
       <div className="bt_bb_wrapper" data-templates-time="">
-        {html(addImageDecoding(wpautop(wptexturize(content, TYPOGRAPHY[lang]))))}
+        <PostText content={content} lang={lang} />
       </div>
       <span id="bt_bb_fe_preview_toggler" className="bt_bb_fe_preview_toggler" title="Edit/Preview"></span>
     </>

@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import { mediaFile } from './media';
+import { cmsMediaFile, mediaFile } from './media';
 import { mediaRewrite } from '@/proxy';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'uploads-'));
@@ -34,6 +34,15 @@ describe('mediaFile', () => {
     [['2025\\..\\..\\outside.png']],
     [['', 'outside.png']],
   ])('refuses %j', (segments) => expect(mediaFile(root, segments)).toBeNull());
+});
+
+describe('cmsMediaFile', () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it('serves only images directly in the library directory', () => {
+    vi.stubEnv('CMS_MEDIA_DIR', path.join(root, '2025', '10'));
+    expect(cmsMediaFile(['logo.png'])?.type).toBe('image/png');
+    for (const s of [['doc.pdf'], ['icon.svg'], ['shell.php'], ['..', 'logo.png'], ['a', 'logo.png'], []]) expect(cmsMediaFile(s)).toBeNull();
+  });
 });
 
 describe('mediaRewrite', () => {

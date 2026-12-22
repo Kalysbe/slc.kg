@@ -3,14 +3,38 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { buildConfig } from 'payload';
 import { postgresAdapter } from '@payloadcms/db-postgres';
-import { lexicalEditor } from '@payloadcms/richtext-lexical';
+import {
+  AlignFeature,
+  BlockquoteFeature,
+  BoldFeature,
+  FixedToolbarFeature,
+  HeadingFeature,
+  HorizontalRuleFeature,
+  InlineToolbarFeature,
+  ItalicFeature,
+  LinkFeature,
+  OrderedListFeature,
+  ParagraphFeature,
+  StrikethroughFeature,
+  UnderlineFeature,
+  UnorderedListFeature,
+  UploadFeature,
+  lexicalEditor,
+} from '@payloadcms/richtext-lexical';
 import { ru } from '@payloadcms/translations/languages/ru';
 import { en } from '@payloadcms/translations/languages/en';
 // Explicit .ts extensions: the Payload CLI loads this file with Node's own TypeScript support
 // (`--disable-transpile`), which does not resolve extensionless imports. See DEPLOY.md.
 import { Users } from './cms/collections/Users.ts';
-import { News } from './cms/collections/News.ts';
+import { News, Projects } from './cms/collections/News.ts';
 import { Media } from './cms/collections/Media.ts';
+import { Pages } from './cms/collections/Pages.ts';
+import { SupplierTables } from './cms/collections/SupplierTables.ts';
+import { SiteSettings } from './cms/collections/SiteSettings.ts';
+import { Applications } from './cms/collections/Applications.ts';
+import { ApplicationFiles } from './cms/collections/ApplicationFiles.ts';
+import { emailAdapter } from './cms/email.ts';
+import { migrations } from './migrations/index.ts';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -28,13 +52,41 @@ export default buildConfig({
     importMap: { baseDir: dirname },
   },
   i18n: { supportedLanguages: { ru, en }, fallbackLanguage: 'ru' },
-  collections: [Users, News, Media],
+  collections: [Applications, ApplicationFiles, News, Projects, Pages, SupplierTables, SiteSettings, Media, Users],
+  // Application notices and password resets; without SMTP_HOST Payload only logs them.
+  email: emailAdapter(),
   // Resizes library images; larger files are refused rather than kept cut off.
   sharp,
   upload: { limits: { fileSize: 20 * 1024 * 1024 }, abortOnLimit: true },
-  editor: lexicalEditor(),
+  // Only what the theme's text styles cover: no code blocks, indentation or block embeds.
+  editor: lexicalEditor({
+    features: [
+      ParagraphFeature(),
+      HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4', 'h5'] }),
+      BoldFeature(),
+      ItalicFeature(),
+      UnderlineFeature(),
+      StrikethroughFeature(),
+      AlignFeature(),
+      UnorderedListFeature(),
+      OrderedListFeature(),
+      BlockquoteFeature(),
+      HorizontalRuleFeature(),
+      LinkFeature({ enabledCollections: [] }), // addresses are typed: pages live at their WordPress URLs
+      UploadFeature({ enabledCollections: ['media'] }),
+      FixedToolbarFeature(),
+      InlineToolbarFeature(),
+    ],
+  }),
   secret: env('PAYLOAD_SECRET'),
-  db: postgresAdapter({ pool: { connectionString: env('DATABASE_URL') || undefined } }),
+  // The schema changes only through migrations (src/migrations): `npm run cms:migration -- <name>` writes one,
+  // `npm run payload -- migrate` applies them; the built site applies new ones by itself.
+  db: postgresAdapter({
+    pool: { connectionString: env('DATABASE_URL') || undefined },
+    push: false,
+    migrationDir: path.resolve(dirname, 'migrations'),
+    prodMigrations: migrations,
+  }),
   graphQL: { disable: true },
   telemetry: false,
   // Types are regenerated explicitly (`npm run payload -- generate:types`): the automatic run on dev

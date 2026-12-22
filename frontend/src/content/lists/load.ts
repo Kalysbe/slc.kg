@@ -3,7 +3,7 @@
 import type { Lang } from '@/content/types';
 import type { BbPageFull } from '@/content/pages/load';
 import { postsOf, type Post } from '@/content/posts/load';
-import manifest from './manifest.json';
+import { readContent } from '@/content/store';
 
 export type ListKind = 'blog' | 'month' | 'category' | 'tag';
 export type ListEntry = {
@@ -20,8 +20,8 @@ export type ListEntry = {
   head: BbPageFull['head'];
 };
 
-export const listEntries = manifest as unknown as ListEntry[];
-export const loadList = (id: string) => listEntries.find((e) => e.id === id) ?? null;
+export const listEntries = () => readContent<ListEntry[]>('lists/manifest.json');
+export const loadList = (id: string) => listEntries().find((e) => e.id === id) ?? null;
 
 /** The list's posts, newest first (all pages). */
 export function listPosts(e: ListEntry, all: Post[] = postsOf(e.lang)): Post[] {

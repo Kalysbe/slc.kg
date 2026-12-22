@@ -3,6 +3,7 @@ import { servedPageId } from '@/content/pages/served';
 import { servedPostId, servedPosts } from '@/content/posts/served';
 import { servedListId } from '@/content/lists/served';
 import { servedCaseId } from '@/content/cases/served';
+import { derived } from '@/content/store';
 
 /**
  * Yoast SEO's sitemaps and robots.txt, exported by scripts/legacy/export-sitemaps.mjs, for running without
@@ -46,9 +47,7 @@ const urlCount = (xml: string | undefined) => (xml?.match(/<url>/g) ?? []).lengt
 
 const fill = (s: string, site: string) => s.replaceAll('{{SITE}}', site).replaceAll('{{HOST}}', new URL(site).host);
 
-let names: string[] | undefined;
-export const sitemapNames = () =>
-  (names ??= Object.keys(files).filter((name) => name === 'sitemap_index' || urlCount(filtered(name)) > 0));
+export const sitemapNames = derived(() => Object.keys(files).filter((name) => name === 'sitemap_index' || urlCount(filtered(name)) > 0));
 
 export function sitemapXml(name: string, site: string): string | undefined {
   if (!sitemapNames().includes(name)) return undefined;

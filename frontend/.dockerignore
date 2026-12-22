@@ -7,3 +7,5 @@ playwright-report
 .env*
 !.env.example
 cms-media
+cms-content
+cms-private

@@ -67,9 +67,15 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    applications: Application;
+    'application-files': ApplicationFile;
     news: News;
+    projects: Project;
+    pages: Page;
+    'supplier-tables': SupplierTable;
+    'site-settings': SiteSetting;
     media: Media;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -77,9 +83,15 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    applications: ApplicationsSelect<false> | ApplicationsSelect<true>;
+    'application-files': ApplicationFilesSelect<false> | ApplicationFilesSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
+    projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    'supplier-tables': SupplierTablesSelect<false> | SupplierTablesSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -121,31 +133,37 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
+ * via the `definition` "applications".
  */
-export interface User {
+export interface Application {
   id: number;
-  name?: string | null;
-  roles: ('admin' | 'editor' | 'author' | 'operator')[];
+  organization: string;
+  director: string;
+  phone: string;
+  lang: 'ru' | 'ky' | 'en';
+  files: (number | ApplicationFile)[];
+  status: 'new' | 'in progress' | 'done' | 'rejected';
+  note?: string | null;
+  mailStatus: 'sent' | 'failed' | 'off';
+  submittedAt: string;
   updatedAt: string;
   createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "application-files".
+ */
+export interface ApplicationFile {
+  id: number;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -163,11 +181,30 @@ export interface News {
   /**
    * Leave empty to build it from the date and title. Keep it for imported posts
    */
-  url: string;
+  url?: string | null;
+  /**
+   * Only the chosen one is shown on the site; the other is kept
+   */
+  format?: ('visual' | 'html') | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   /**
    * Separate paragraphs with a blank line, as in WordPress
    */
-  content: string;
+  content?: string | null;
   /**
    * Headline background and the picture in lists
    */
@@ -176,6 +213,7 @@ export interface News {
    * Slider above the text
    */
   photos?: (number | Media)[] | null;
+  excerpt?: string | null;
   thumbnail?: number | null;
   gallery?:
     | {
@@ -359,6 +397,221 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects".
+ */
+export interface Project {
+  id: number;
+  title: string;
+  lang: 'ky' | 'ru' | 'en';
+  date: string;
+  /**
+   * Same value for the language versions of one story
+   */
+  translationGroup?: string | null;
+  /**
+   * Leave empty to build it from the date and title. Keep it for imported posts
+   */
+  url?: string | null;
+  /**
+   * Only the chosen one is shown on the site; the other is kept
+   */
+  format?: ('visual' | 'html') | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Separate paragraphs with a blank line, as in WordPress
+   */
+  content?: string | null;
+  /**
+   * Headline background and the picture in lists
+   */
+  cover?: (number | null) | Media;
+  /**
+   * Slider above the text
+   */
+  photos?: (number | Media)[] | null;
+  excerpt?: string | null;
+  thumbnail?: number | null;
+  gallery?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  categories?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  tags?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  head?: string | null;
+  /**
+   * WordPress id (imported posts)
+   */
+  wpId?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  title: string;
+  lang: 'ky' | 'ru' | 'en';
+  url: string;
+  name: string;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  text?: string | null;
+  /**
+   * Edit texts and links, keeping the HTML layout.
+   */
+  texts?:
+    | {
+        path: string;
+        original?: string | null;
+        kind: 'heading' | 'text' | 'button' | 'link' | 'image';
+        value?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  wpId: number;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "supplier-tables".
+ */
+export interface SupplierTable {
+  id: number;
+  wpId: number;
+  title: string;
+  headers?: {
+    name?: string | null;
+    description?: string | null;
+    phone?: string | null;
+    link?: string | null;
+  };
+  rows?:
+    | {
+        name: string;
+        description?: string | null;
+        phone?: string | null;
+        link?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  lang: 'ky' | 'ru' | 'en';
+  menu?:
+    | {
+        itemId?: number | null;
+        label: string;
+        href?: string | null;
+        children?:
+          | {
+              itemId?: number | null;
+              label: string;
+              href?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Edit only the value. Identical text and links update everywhere in this language’s footer.
+   */
+  footerTexts?:
+    | {
+        path: string;
+        kind: 'text' | 'link';
+        value?: string | null;
+        original: string;
+        id?: string | null;
+      }[]
+    | null;
+  social?:
+    | {
+        network: 'facebook' | 'telegram' | 'instagram' | 'whatsapp';
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name?: string | null;
+  roles: ('admin' | 'editor' | 'author' | 'operator')[];
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -382,16 +635,40 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'applications';
+        value: number | Application;
+      } | null)
+    | ({
+        relationTo: 'application-files';
+        value: number | ApplicationFile;
       } | null)
     | ({
         relationTo: 'news';
         value: number | News;
       } | null)
     | ({
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'supplier-tables';
+        value: number | SupplierTable;
+      } | null)
+    | ({
+        relationTo: 'site-settings';
+        value: number | SiteSetting;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -437,28 +714,35 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
+ * via the `definition` "applications_select".
  */
-export interface UsersSelect<T extends boolean = true> {
-  name?: T;
-  roles?: T;
+export interface ApplicationsSelect<T extends boolean = true> {
+  organization?: T;
+  director?: T;
+  phone?: T;
+  lang?: T;
+  files?: T;
+  status?: T;
+  note?: T;
+  mailStatus?: T;
+  submittedAt?: T;
   updatedAt?: T;
   createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "application-files_select".
+ */
+export interface ApplicationFilesSelect<T extends boolean = true> {
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -470,9 +754,12 @@ export interface NewsSelect<T extends boolean = true> {
   date?: T;
   translationGroup?: T;
   url?: T;
+  format?: T;
+  body?: T;
   content?: T;
   cover?: T;
   photos?: T;
+  excerpt?: T;
   thumbnail?: T;
   gallery?: T;
   categories?: T;
@@ -482,6 +769,126 @@ export interface NewsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "projects_select".
+ */
+export interface ProjectsSelect<T extends boolean = true> {
+  title?: T;
+  lang?: T;
+  date?: T;
+  translationGroup?: T;
+  url?: T;
+  format?: T;
+  body?: T;
+  content?: T;
+  cover?: T;
+  photos?: T;
+  excerpt?: T;
+  thumbnail?: T;
+  gallery?: T;
+  categories?: T;
+  tags?: T;
+  head?: T;
+  wpId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  lang?: T;
+  url?: T;
+  name?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  text?: T;
+  texts?:
+    | T
+    | {
+        path?: T;
+        original?: T;
+        kind?: T;
+        value?: T;
+        id?: T;
+      };
+  wpId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "supplier-tables_select".
+ */
+export interface SupplierTablesSelect<T extends boolean = true> {
+  wpId?: T;
+  title?: T;
+  headers?:
+    | T
+    | {
+        name?: T;
+        description?: T;
+        phone?: T;
+        link?: T;
+      };
+  rows?:
+    | T
+    | {
+        name?: T;
+        description?: T;
+        phone?: T;
+        link?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  lang?: T;
+  menu?:
+    | T
+    | {
+        itemId?: T;
+        label?: T;
+        href?: T;
+        children?:
+          | T
+          | {
+              itemId?: T;
+              label?: T;
+              href?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  footerTexts?:
+    | T
+    | {
+        path?: T;
+        kind?: T;
+        value?: T;
+        original?: T;
+        id?: T;
+      };
+  social?:
+    | T
+    | {
+        network?: T;
+        href?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -654,6 +1061,31 @@ export interface MediaSelect<T extends boolean = true> {
               filesize?: T;
               filename?: T;
             };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  roles?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
       };
 }
 /**

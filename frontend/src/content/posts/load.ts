@@ -1,9 +1,7 @@
 // Server-only: news posts exported by scripts/legacy/export-posts.mjs (src/content/posts/<lang>/<id>.json).
-import fs from 'node:fs';
-import path from 'node:path';
 import type { BbPageFull } from '@/content/pages/load';
 import type { Lang } from '@/content/types';
-import manifest from './manifest.json';
+import { readContent } from '@/content/store';
 
 export type PostTerm = { id: number; slug: string; name: string; count: number };
 
@@ -16,6 +14,8 @@ export type Post = {
   title: string;
   /** Raw post content (HTML without paragraphs; WordPress adds them on output). */
   content: string;
+  /** Only when written by hand. */
+  excerpt?: string;
   thumbnail: number | null;
   /** Theme gallery (attachment ids) shown above the text. */
   gallery: number[];
@@ -27,17 +27,16 @@ export type Post = {
 export type PostEntry = { wpId: number; lang: Lang; url: string; date: string; fixture: boolean };
 
 /** Exported posts of one type (news posts in src/content/posts, projects in src/content/cases). */
-export function postStore(dir: 'posts' | 'cases', entries: PostEntry[]) {
-  const root = path.join(process.cwd(), 'src', 'content', dir);
-  const cache = new Map<number, Post>();
+export function postStore(dir: 'posts' | 'cases', shown: (e: PostEntry) => boolean = () => true) {
+  const entries = () => readContent<PostEntry[]>(`${dir}/manifest.json`).filter(shown);
   const load = (id: number): Post | null => {
-    const e = entries.find((p) => p.wpId === id);
-    if (!e) return null;
-    if (!cache.has(id)) cache.set(id, JSON.parse(fs.readFileSync(path.join(root, e.lang, `${id}.json`), 'utf8')));
-    return cache.get(id)!;
+    const e = entries().find((p) => p.wpId === id);
+    return e ? readContent<Post>(`${dir}/${e.lang}/${id}.json`) : null;
   };
   /** All of a language, newest first (same order as WordPress: date, then id). */
-  const ofLang = (lang: Lang): Post[] => entries.filter((e) => e.lang === lang).map((e) => load(e.wpId)!);
+  const ofLang = (lang: Lang): Post[] => entries()
+    .filter((e) => e.lang === lang)
+    .map((e) => readContent<Post>(`${dir}/${lang}/${e.wpId}.json`));
   /**
    * get_adjacent_post(): previous = the next older one of the same language, next = the next newer one
    * (same date: by id).
@@ -50,9 +49,9 @@ export function postStore(dir: 'posts' | 'cases', entries: PostEntry[]) {
   return { entries, load, ofLang, adjacent };
 }
 
-const news = postStore('posts', manifest as PostEntry[]);
+const news = postStore('posts');
 /** Only the posts WordPress had: what its snapshots (tests) show. */
-export const wordpressNews = postStore('posts', news.entries.filter((e) => e.fixture));
+export const wordpressNews = postStore('posts', (e) => e.fixture);
 export const postEntries = news.entries;
 export const loadPost = news.load;
 export const postsOf = news.ofLang;

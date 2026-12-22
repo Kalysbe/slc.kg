@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { header, socialLinks } from '@/content/header';
+import { siteHeader, socialLinks } from '@/content/header';
 import { normalizedHtml } from '@/test/html';
 import { MainHeader, VerticalHeaderTop } from './Header';
 import * as kyHome from '@/legacy/generated/ky/home';
@@ -15,11 +15,11 @@ const cases = [
 
 describe.each(cases)('header $lang on $path', ({ lang, path, legacy }) => {
   it('vertical header top matches WordPress markup', () => {
-    expect(normalizedHtml(<VerticalHeaderTop content={header[lang]} />)).toBe(normalizedHtml(<legacy.VerticalHeaderTop />));
+    expect(normalizedHtml(<VerticalHeaderTop content={siteHeader(lang)} />)).toBe(normalizedHtml(<legacy.VerticalHeaderTop />));
   });
 
   it('main header matches WordPress markup', () => {
-    expect(normalizedHtml(<MainHeader content={header[lang]} social={socialLinks} currentPath={path} />)).toBe(
+    expect(normalizedHtml(<MainHeader content={siteHeader(lang)} social={socialLinks()} currentPath={path} />)).toBe(
       normalizedHtml(<legacy.MainHeader />),
     );
   });

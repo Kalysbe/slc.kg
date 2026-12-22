@@ -1,12 +1,13 @@
 // Pages Next.js serves itself, rendered by the Bold Builder engine (src/components/bb/engine).
 // Every page listed here is checked against its WordPress snapshot by
 // src/components/bb/engine/pages.test.tsx; any other URL is still proxied to WordPress.
-import manifest from './manifest.json';
+import { pathIndex, readContent } from '../store';
 
-export type PageEntry = { wpId: number; lang: 'ky' | 'ru' | 'en'; url: string; name: string; fixture: boolean };
+export type PageEntry = { wpId: number; lang: 'ky' | 'ru' | 'en'; url: string; name: string; fixture: boolean; /** Not a Bold Builder page (see BbPageFull.text). */ plain?: true };
 
 /** "<lang>/<name>" as in the manifest. */
 export const SERVED: string[] = [
+  "en/apply-now",
   "en/about-us-2",
   "en/auction",
   "en/business-lizing-2",
@@ -33,6 +34,7 @@ export const SERVED: string[] = [
   "ky/биздин-жетекчилик",
   "ky/биздин-ишке-ашырылган-долбоорлор",
   "ky/бизнес-лизинг",
+  "ky/буюм",
   "ky/жеткирүүчүлөр-үчүн",
   "ky/жеткирүүчүлөрдүн-реестри",
   "ky/каржылык-отчеттуулук",
@@ -45,6 +47,7 @@ export const SERVED: string[] = [
   "ky/нормативдик-укуктук-актылар",
   "ky/сатып-алуу-планы",
   "ky/сынактар",
+  "ky/тапшыруу",
   "ky/туруктуу-өнүгүү",
   "ky/өнөктөштөр",
   "ru/about-us",
@@ -59,6 +62,7 @@ export const SERVED: string[] = [
   "ru/normative-legal-acts",
   "ru/partners",
   "ru/services",
+  "ru/submit-a-request",
   "ru/аукцион",
   "ru/информация-для-поставщиков",
   "ru/карта-кыргызстан",
@@ -70,15 +74,7 @@ export const SERVED: string[] = [
   "ru/финансовая-отчетность",
 ];
 
-export const servedPages = (): PageEntry[] => (manifest as PageEntry[]).filter((e) => SERVED.includes(`${e.lang}/${e.name}`));
+export const servedPages = (): PageEntry[] => readContent<PageEntry[]>('pages/manifest.json').filter((e) => e.plain || SERVED.includes(`${e.lang}/${e.name}`));
 
 /** Path WordPress uses (percent-encoding normalised) -> page id. */
-const key = (p: string) => {
-  try {
-    return decodeURIComponent(p).toLowerCase();
-  } catch {
-    return p.toLowerCase();
-  }
-};
-const byPath = new Map(servedPages().map((e) => [key(e.url), e.wpId]));
-export const servedPageId = (pathname: string): number | undefined => byPath.get(key(pathname.endsWith('/') ? pathname : `${pathname}/`));
+export const servedPageId = pathIndex(servedPages, (e) => e.wpId);

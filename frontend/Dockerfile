@@ -1,4 +1,4 @@
-# Next.js front of slc.kg. WordPress stays behind it (LEGACY_ORIGIN) for everything not migrated yet.
+# Next.js front of slc.kg. WordPress may stay behind it (LEGACY_ORIGIN) for media, feeds and sitemaps.
 # Build:  docker build -t slc-frontend .
 # Run:    docker run -p 3000:3000 -e LEGACY_ORIGIN=http://wordpress:80 slc-frontend
 
@@ -26,7 +26,10 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 # src/proxy.ts reads it at run time too ("none": no WordPress behind).
 ARG LEGACY_ORIGIN=http://wordpress
 ENV LEGACY_ORIGIN=${LEGACY_ORIGIN}
-RUN addgroup -S app && adduser -S app -G app
+# What the admin panel writes: published content, library images, documents sent with applications (a volume).
+ENV CMS_CONTENT_DIR=/data/content CMS_MEDIA_DIR=/data/media CMS_PRIVATE_DIR=/data/private/applications
+RUN addgroup -S app && adduser -S app -G app && mkdir -p /data && chown app:app /data
+VOLUME /data
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static
 COPY --from=build --chown=app:app /app/public ./public
