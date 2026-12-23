@@ -16,7 +16,7 @@ function checkDocument(data: PageDoc, original?: PageDoc) {
   const info = readBundled<PageInfo[]>('pages/info.json').find((i) => i.wpId === entry.wpId && i.lang === entry.lang);
   if (!info) throw new Error(`Page ${entry.url}: missing page info`);
   assertPageIdentity(data, pageToDoc(entry, page, info));
-  applyPageDoc(page, data);
+  applyPageDoc(page, data, { title: info.title });
 }
 
 /** The reason is shown to the editor; other errors only say that something went wrong. */
@@ -63,28 +63,20 @@ export const Pages: CollectionConfig = {
     }],
   },
   fields: [
-    { name: 'title', type: 'text', required: true, label: { ru: 'Заголовок', en: 'Title' } },
     {
-      name: 'lang', type: 'select', required: true, admin: { readOnly: true }, label: { ru: 'Язык', en: 'Language' },
-      options: [
-        { value: 'ky', label: { ru: 'Кыргызча', en: 'Kyrgyz' } },
-        { value: 'ru', label: { ru: 'Русский', en: 'Russian' } },
-        { value: 'en', label: { ru: 'English', en: 'English' } },
-      ],
+      type: 'ui', name: 'viewOnSite',
+      admin: { position: 'sidebar', components: { Field: '/cms/components/PageHeaderFields.tsx#ViewOnSite' } },
     },
-    { name: 'url', type: 'text', required: true, unique: true, label: { ru: 'Адрес страницы', en: 'Page URL' }, admin: { readOnly: true } },
-    { name: 'name', type: 'text', required: true, label: { ru: 'Имя файла', en: 'File name' }, admin: { readOnly: true } },
+    { name: 'title', type: 'text', required: true, label: { ru: 'Заголовок', en: 'Title' }, admin: { components: { Description: '/cms/components/PageHeaderFields.tsx#TitleNote' } } },
     {
-      type: 'group', label: { ru: 'SEO', en: 'SEO' },
-      fields: [
-        { name: 'seoTitle', type: 'text', label: { ru: 'SEO-заголовок', en: 'SEO title' } },
-        { name: 'seoDescription', type: 'textarea', label: { ru: 'SEO-описание', en: 'SEO description' } },
-      ],
+      name: 'headerImage', type: 'text', label: { ru: 'Фото в шапке', en: 'Header photo' },
+      admin: { components: { Field: '/cms/components/PageHeaderFields.tsx#HeaderPhotoField' } },
     },
     {
-      name: 'text', type: 'code', label: { ru: 'Текст (HTML)', en: 'Text (HTML)' },
+      name: 'text', type: 'code', label: { ru: 'Текст страницы', en: 'Page text' },
       admin: {
         language: 'html',
+        components: { Field: '/cms/components/HtmlField.tsx#PageBodyField' },
         // Even an empty string marks a plain page. Payload may return null for builder pages.
         condition: (data) => typeof data.text === 'string',
       },
@@ -96,7 +88,7 @@ export const Pages: CollectionConfig = {
       admin: {
         isSortable: false,
         initCollapsed: true,
-        description: { ru: 'Меняйте тексты и ссылки, сохраняя HTML-разметку.', en: 'Edit texts and links, keeping the HTML layout.' },
+        description: { ru: 'Нажмите на строку, чтобы изменить текст, ссылку или изображение. Расположение блоков не меняется.', en: 'Click a line to edit its text, link or image. The layout of the blocks stays.' },
         components: {
           Field: '/cms/components/PageTextRowLabel.tsx#PageTextsField',
           RowLabel: '/cms/components/PageTextRowLabel.tsx#PageTextRowLabel',
@@ -119,8 +111,26 @@ export const Pages: CollectionConfig = {
       ],
     },
     {
+      type: 'collapsible', label: { ru: 'Для поисковиков (SEO)', en: 'SEO' },
+      admin: { initCollapsed: true },
+      fields: [
+        { name: 'seoTitle', type: 'text', label: { ru: 'Название вкладки браузера и строки в поиске', en: 'SEO title' } },
+        { name: 'seoDescription', type: 'textarea', label: { ru: 'Описание в поиске', en: 'SEO description' } },
+      ],
+    },
+    {
+      name: 'lang', type: 'select', required: true, admin: { readOnly: true, position: 'sidebar' }, label: { ru: 'Язык', en: 'Language' },
+      options: [
+        { value: 'ky', label: { ru: 'Кыргызча', en: 'Kyrgyz' } },
+        { value: 'ru', label: { ru: 'Русский', en: 'Russian' } },
+        { value: 'en', label: { ru: 'English', en: 'English' } },
+      ],
+    },
+    { name: 'url', type: 'text', required: true, unique: true, label: { ru: 'Адрес страницы', en: 'Page URL' }, admin: { readOnly: true, position: 'sidebar' } },
+    { name: 'name', type: 'text', required: true, label: { ru: 'Имя файла', en: 'File name' }, admin: { hidden: true } },
+    {
       name: 'wpId', type: 'number', required: true, unique: true, index: true,
-      label: { ru: 'ID в WordPress', en: 'WordPress id' }, admin: { readOnly: true, position: 'sidebar' },
+      label: { ru: 'ID в WordPress', en: 'WordPress id' }, admin: { hidden: true },
     },
   ],
 };

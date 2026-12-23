@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { siteHeader, socialLinks } from '@/content/header';
 import { normalizedHtml } from '@/test/html';
+import { withMovedLinks } from '@/test/movedPages';
 import { MainHeader, VerticalHeaderTop } from './Header';
 import * as kyHome from '@/legacy/generated/ky/home';
 import * as ruHome from '@/legacy/generated/ru/home';
@@ -20,7 +21,7 @@ describe.each(cases)('header $lang on $path', ({ lang, path, legacy }) => {
 
   it('main header matches WordPress markup', () => {
     expect(normalizedHtml(<MainHeader content={siteHeader(lang)} social={socialLinks()} currentPath={path} />)).toBe(
-      normalizedHtml(<legacy.MainHeader />),
+      withMovedLinks(normalizedHtml(<legacy.MainHeader />)),
     );
   });
 });

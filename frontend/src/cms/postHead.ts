@@ -39,13 +39,14 @@ const BLOG: Record<Lang, { name: string; url: string }> = {
 const NAMED: Record<string, string> = { nbsp: '\u00a0', amp: '&', lt: '<', gt: '>', quot: '"', laquo: '«', raquo: '»', ndash: '–', mdash: '—', hellip: '…' };
 const decode = (s: string) =>
   s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&(\w+);/g, (m, name) => NAMED[name] ?? m);
-const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** A title as the headline shows it. Decoded before escaping: the typographic quotes wptexturize adds are plain characters on the page. */
+export const headline = (title: string, lang: Lang) => escapeHtml(decode(wptexturize(title, TYPOGRAPHY[lang])));
 const uploadsUrl = (a: Attachment) => `/wp-content/uploads/${a.file}`;
 
 /** The theme's headline section: cover as background, category, title, date. */
 export function contentPrefix(post: PostData, cover?: Attachment, kind: ArticleKind = 'news'): string {
-  // Decoded before escaping: the typographic quotes wptexturize adds are plain characters on the page.
-  const title = escapeHtml(decode(wptexturize(post.title, TYPOGRAPHY[post.lang])));
+  const title = headline(post.title, post.lang);
   const date = post.date.slice(0, 10).split('-').reverse().join('.');
   const categories = post.categories
     .map((c) => `<a href="${PREFIX[post.lang]}/category/${escapeHtml(c.slug)}/" class="btArticleCategory ${escapeHtml(c.slug)}">${escapeHtml(c.name)}</a>`)

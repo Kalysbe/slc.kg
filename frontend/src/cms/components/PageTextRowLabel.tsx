@@ -1,8 +1,10 @@
 'use client';
 
-import { FieldDescription, FieldError, FieldLabel, RenderFields, RowLabelProvider, useField, useRowLabel, useTranslation } from '@payloadcms/ui';
+import { FieldDescription, FieldError, FieldLabel, RowLabelProvider, useField, useRowLabel, useTranslation } from '@payloadcms/ui';
 import type { ArrayFieldClientComponent } from 'payload';
 import type { PageTextRow } from '../pagesMapping.ts';
+import { PageTextValue } from './HtmlField.tsx';
+import { RowImage } from './ImagePicker.tsx';
 
 const KINDS = {
   heading: { ru: 'Заголовок', en: 'Heading' },
@@ -17,16 +19,18 @@ export function PageTextRowLabel() {
   const { i18n } = useTranslation();
   const language = i18n.language === 'ru' ? 'ru' : 'en';
   const kind = KINDS[data?.kind]?.[language] ?? KINDS.text[language];
-  const value = (data?.value ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  if (data?.kind === 'image') return <span className="page-row-image">{kind}: <RowImage value={data.value} /></span>;
+  const value = (data?.value ?? '').replace(/<\/(?:p|div|h\d|li)>|<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
   return <span>{kind}: {value.slice(0, 90)}{value.length > 90 ? '…' : ''}</span>;
 }
 
 /** Payload 3 arrays have sorting settings, but no separate disable-add/remove settings.
- * Render their existing row fields directly: no add, delete, duplicate, paste or reorder controls.
- * Hidden fields and row ids remain in Payload's form state and are checked again on the server.
+ * Render the value of each row directly: no add, delete, duplicate, paste or reorder controls.
+ * The other fields of a row and its id remain in Payload's form state and are checked again on the server.
  */
-export const PageTextsField: ArrayFieldClientComponent = ({ field, path, schemaPath, permissions, readOnly }) => {
+export const PageTextsField: ArrayFieldClientComponent = ({ field, path, readOnly }) => {
   const { rows, showError, errorMessage, disabled } = useField({ path, hasRows: true });
+  const { i18n } = useTranslation();
   return (
     <div className="field-type" id={`field-${path.replaceAll('.', '__')}`}>
       <FieldLabel label={field.label} path={path} />
@@ -37,15 +41,7 @@ export const PageTextsField: ArrayFieldClientComponent = ({ field, path, schemaP
           <summary>
             <RowLabelProvider path={`${path}.${i}`} rowNumber={i}><PageTextRowLabel /></RowLabelProvider>
           </summary>
-          <RenderFields
-            fields={field.fields}
-            parentPath={`${path}.${i}`}
-            parentSchemaPath={schemaPath ?? field.name}
-            parentIndexPath=""
-            permissions={permissions === true ? true : permissions?.fields ?? {}}
-            readOnly={readOnly || disabled}
-            forceRender
-          />
+          <PageTextValue path={`${path}.${i}`} label={i18n.language === 'ru' ? 'Значение' : 'Value'} readOnly={readOnly || disabled} />
         </details>
       ))}
     </div>

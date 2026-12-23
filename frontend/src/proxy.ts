@@ -60,7 +60,8 @@ export function proxy(request: NextRequest) {
   if (caseId !== undefined) return NextResponse.rewrite(new URL(`/bb-case/${caseId}/`, request.url));
   // Old addresses WordPress sends on to the present ones.
   const moved = request.method === 'GET' || request.method === 'HEAD' ? legacyRedirect(request.nextUrl.pathname) : null;
-  if (moved) return NextResponse.redirect(new URL(moved + request.nextUrl.search, request.url), 301);
+  // Not to be remembered by browsers (as in WordPress): the page may get this very address later, which would loop.
+  if (moved) return NextResponse.redirect(new URL(moved + request.nextUrl.search, request.url), { status: 301, headers: { 'Cache-Control': 'max-age=0' } });
   if (!hasWordPress()) {
     // The Kyrgyzstan map's AJAX requests (see src/app/api/kmap).
     if (kmapAjax(request)) return NextResponse.rewrite(new URL(`/api/kmap/${request.nextUrl.search}`, request.url));

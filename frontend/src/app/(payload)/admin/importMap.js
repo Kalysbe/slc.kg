@@ -16,6 +16,10 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { ViewOnSite as ViewOnSite_0f027c8275b0dc3b0cba0a9af678ef83 } from '../../../cms/components/PageHeaderFields.tsx'
+import { TitleNote as TitleNote_0f027c8275b0dc3b0cba0a9af678ef83 } from '../../../cms/components/PageHeaderFields.tsx'
+import { HeaderPhotoField as HeaderPhotoField_0f027c8275b0dc3b0cba0a9af678ef83 } from '../../../cms/components/PageHeaderFields.tsx'
+import { PageBodyField as PageBodyField_36b0be13ad18a3f374568ecbd99cd9b2 } from '../../../cms/components/HtmlField.tsx'
 import { PageTextsField as PageTextsField_9dfb40224caa84398271fdfa305c7d6f } from '../../../cms/components/PageTextRowLabel.tsx'
 import { PageTextRowLabel as PageTextRowLabel_9dfb40224caa84398271fdfa305c7d6f } from '../../../cms/components/PageTextRowLabel.tsx'
 import { SiteRowLabel as SiteRowLabel_7c0f484dedf05aa05fd4492c7100026e } from '../../../cms/components/SiteRowLabel.tsx'
@@ -42,6 +46,10 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#HeadingFeatureClient": HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/cms/components/PageHeaderFields.tsx#ViewOnSite": ViewOnSite_0f027c8275b0dc3b0cba0a9af678ef83,
+  "/cms/components/PageHeaderFields.tsx#TitleNote": TitleNote_0f027c8275b0dc3b0cba0a9af678ef83,
+  "/cms/components/PageHeaderFields.tsx#HeaderPhotoField": HeaderPhotoField_0f027c8275b0dc3b0cba0a9af678ef83,
+  "/cms/components/HtmlField.tsx#PageBodyField": PageBodyField_36b0be13ad18a3f374568ecbd99cd9b2,
   "/cms/components/PageTextRowLabel.tsx#PageTextsField": PageTextsField_9dfb40224caa84398271fdfa305c7d6f,
   "/cms/components/PageTextRowLabel.tsx#PageTextRowLabel": PageTextRowLabel_9dfb40224caa84398271fdfa305c7d6f,
   "/cms/components/SiteRowLabel.tsx#SiteRowLabel": SiteRowLabel_7c0f484dedf05aa05fd4492c7100026e,

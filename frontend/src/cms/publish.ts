@@ -12,7 +12,7 @@ import { cmsContentDir, readBundled } from '../content/store.ts';
 import { MEDIA_ID_BASE, mediaToAttachment, siteMediaId, type MediaDoc } from './mediaMapping.ts';
 import { withNewLists } from './newsLists.ts';
 import { docToPost, manifestOf, siteId, translationsByGroup, type ArticleKind, type NewsDoc } from './newsMapping.ts';
-import { applyPageDoc, type PageDoc } from './pagesMapping.ts';
+import { applyPageDoc, type PageDoc, type PageInfo } from './pagesMapping.ts';
 import { applySiteDocs, type SiteBundle, type SiteDoc } from './siteMapping.ts';
 import { toSupplierTables, type SupplierDoc } from './suppliersMapping.ts';
 
@@ -61,12 +61,18 @@ export function siteFiles(docs: SiteDocs): SiteFiles {
   files.set('lists/manifest.json', withNewLists(readBundled<ListEntry[]>('lists/manifest.json'), posts));
 
   const pages = new Map(readBundled<PageEntry[]>('pages/manifest.json').map((e) => [e.wpId, e]));
+  const info = new Map(readBundled<PageInfo[]>('pages/info.json').map((i) => [i.wpId, i]));
+  const byFile = new Map(Object.values(media).map((a) => [a.file, a]));
   for (const doc of docs.pages) {
     const e = pages.get(doc.wpId);
     if (!e) throw new Error(`Страницы «${doc.title}» нет на сайте`);
     const file = `pages/${e.lang}/${e.name}.json`;
-    files.set(file, applyPageDoc(readBundled<BbPageFull>(file), doc));
+    files.set(file, applyPageDoc(readBundled<BbPageFull>(file), doc, { title: info.get(doc.wpId)?.title, image: (f) => byFile.get(f) }));
+    // The site search shows the title too.
+    const own = info.get(doc.wpId);
+    if (own) info.set(doc.wpId, { ...own, title: doc.title.trim() });
   }
+  files.set('pages/info.json', [...info.values()]);
   if (docs.suppliers.length) files.set('suppliers.json', { ...readBundled<Record<string, unknown>>('suppliers.json'), ...toSupplierTables(docs.suppliers) });
   if (docs.site.length) {
     const bundled: SiteBundle = { ...readBundled<Omit<SiteBundle, 'footer'>>('header.json'), footer: readBundled('footer.json') };

@@ -5,6 +5,8 @@ import type { BbPageFull } from '../content/pages/load.ts';
 import type { PageEntry } from '../content/pages/served.ts';
 import type { BbNode, BbShortcode } from '../components/bb/engine/shortcodes.mjs';
 import { published } from '../components/bb/engine/element.ts';
+import type { Attachment } from '../components/bb/engine/media.tsx';
+import { headerPhoto, isHeaderPhoto, setHeaderPhoto, setHeaderTitle, UPLOADS } from './pageHead.ts';
 
 export type PageTextKind = 'heading' | 'text' | 'button' | 'link' | 'image';
 export type PageText = { path: string; kind: PageTextKind; value: string };
@@ -17,6 +19,8 @@ export type PageDoc = {
   url: string;
   name: string;
   title: string;
+  /** Photo behind the title, when it is not the page's own: its address on the site. */
+  headerImage?: string | null;
   seoTitle: string;
   seoDescription: string;
   text?: string | null;
@@ -128,12 +132,14 @@ function htmlParts(value: string) {
   const unsafe: string[] = [];
   const links: string[] = [];
   const layout: string[] = [];
+  const styled: string[] = [];
   function walk(n: HtmlNode) {
     if ('tagName' in n) {
       if (DROP.has(n.tagName)) unsafe.push(`element:${serializeOuter(n)}`);
       const attrs = n.attrs.filter((a) => LAYOUT_ATTR.test(a.name)).map((a) => [a.name, a.value]).sort();
-      const locked = LAYOUT_TAGS.has(n.tagName) || attrs.length > 0;
+      const locked = LAYOUT_TAGS.has(n.tagName);
       if (locked) layout.push(JSON.stringify([n.tagName, attrs]));
+      else if (attrs.length) styled.push(JSON.stringify([n.tagName, attrs]));
       for (const a of n.attrs) {
         if (/^on/i.test(a.name) || /javascript:/i.test(a.value.replace(/[\s\u0000-\u001f\u007f-\u009f]/g, ''))) {
           unsafe.push(`attribute:${n.tagName}:${a.name}:${a.value}`);
@@ -146,7 +152,7 @@ function htmlParts(value: string) {
     } else if ('childNodes' in n) for (const child of n.childNodes) walk(child);
   }
   walk(parseFragment(value));
-  return { unsafe, links, layout };
+  return { unsafe, links, layout, styled };
 }
 
 // Headlines decode entities before rendering their HTML. Check that interpretation as well.
@@ -155,7 +161,10 @@ function decodeHtml(value: string): string {
   return el.attrs[0].value;
 }
 
-/** Keep existing layout containers/attributes; allow prose, paragraphs, formatting and safe URLs. */
+/**
+ * Keep existing layout containers; allow prose, paragraphs, formatting and safe URLs. A paragraph or word with
+ * a class or style may be removed or repeated (a paragraph split in two), but only as the page already has it.
+ */
 export function validatePageHtml(value: unknown, original = ''): Validation {
   if (typeof value !== 'string') return 'Текст должен быть строкой / Text must be a string';
   if (value === original) return true;
@@ -167,6 +176,7 @@ export function validatePageHtml(value: unknown, original = ''): Validation {
     const b = htmlParts(previous);
     if (gained(a.unsafe, b.unsafe)) return 'Небезопасный HTML / Unsafe HTML';
     if (JSON.stringify(a.layout) !== JSON.stringify(b.layout)) return 'Нельзя менять разметку макета / Layout markup cannot change';
+    if (a.styled.some((s) => !b.styled.includes(s))) return 'Нельзя добавлять классы и стили / New classes and styles are not allowed';
     if (gained(a.links.filter((url) => validatePageLink(url) !== true), b.links)) return 'Недопустимая ссылка в HTML / Invalid HTML URL';
     if (gained(next.match(SHORTCODE) ?? [], previous.match(SHORTCODE) ?? [])) return 'Нельзя добавлять шорткоды / New shortcodes are not allowed';
   }
@@ -225,8 +235,15 @@ function replaceLeaf(page: BbPageFull, path: string, value: string) {
   nodes[Number(parts[0])] = value;
 }
 
+export type PageContext = {
+  /** The page's own title (pages/info.json): the headline changes only when the document has another one. */
+  title?: string;
+  /** Images of the site by file below /wp-content/uploads/. */
+  image?: (file: string) => Attachment | undefined;
+};
+
 /** Stale imports fail closed, including unedited rows. No part of the input is ever mutated. */
-export function applyPageDoc(page: BbPageFull, doc: PageDoc): BbPageFull {
+export function applyPageDoc(page: BbPageFull, doc: PageDoc, ctx: PageContext = {}): BbPageFull {
   const name = page.url || doc.url;
   if (doc.wpId !== page.wpId || doc.url !== page.url) fail(name, 'wpId/url', 'document belongs to another page');
   const expected = pageTexts(page).map((row) => ({ ...row, original: row.value }));
@@ -243,6 +260,15 @@ export function applyPageDoc(page: BbPageFull, doc: PageDoc): BbPageFull {
     if (valid !== true) fail(name, 'text', valid);
     out.text = next;
   } else if (doc.text != null && doc.text !== '') fail(name, 'text', 'only plain pages have a text field');
+  if (ctx.title !== undefined && doc.title !== ctx.title) {
+    if (typeof doc.title !== 'string' || !doc.title.trim()) fail(name, 'title', 'Укажите заголовок / A title is required');
+    setHeaderTitle(out, doc.lang, doc.title.trim());
+  }
+  if (doc.headerImage) {
+    if (headerPhoto(page) === null) fail(name, 'headerImage', 'this page has no headline section');
+    if (!isHeaderPhoto(doc.headerImage)) fail(name, 'headerImage', 'Недопустимое изображение / Invalid image');
+    setHeaderPhoto(out, doc.headerImage, ctx.image?.(doc.headerImage.slice(UPLOADS.length)));
+  }
   for (const [field, key] of [['seoTitle', 'title'], ['seoDescription', 'description']] as const) {
     const next = doc[field];
     if (typeof next !== 'string') fail(name, field, 'SEO value must be a string');

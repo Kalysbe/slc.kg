@@ -211,6 +211,17 @@ describe('validation', () => {
     }
   });
 
+  it('lets styled prose be removed or repeated, but no new class or style in', () => {
+    const original = '<div class="card"><p class="lead">One</p><p>Two <span style="color:red">red</span></p></div>';
+    for (const next of [
+      '<div class="card"><p>Two</p></div>',
+      '<div class="card"><p class="lead">One</p><p class="lead">More</p><p>Two <span style="color:red">red</span></p></div>',
+    ]) expect(validatePageHtml(next, original)).toBe(true);
+    for (const next of [original.replace('lead', 'other'), original.replace('color:red', 'position:fixed'), original.replace('<p>Two', '<p id="x">Two'), '<p class="lead">One</p>']) {
+      expect(validatePageHtml(next, original)).not.toBe(true);
+    }
+  });
+
   it('validates image ids and URL replacements, including CSS injection attempts', () => {
     const row = { path: '0.atts.image', kind: 'image' as const, original: '123' };
     for (const value of ['456', '/image.jpg', 'https://slc.kg/image.jpg']) expect(validatePageText({ ...row, value })).toBe(true);

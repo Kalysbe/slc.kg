@@ -87,6 +87,7 @@ describe('old addresses', () => {
     const res = send('/faq/?a=1');
     expect(res.status).toBe(301);
     expect(res.headers.get('location')).toBe('http://localhost/ru/faq/?a=1');
+    expect(res.headers.get('cache-control')).toBe('max-age=0');
     expect(send('/faq/', 'POST').status).not.toBe(301);
   });
   it.each(['/', '/ru/home/', '/en/home-english/', '/ru/faq/', '/admin/', '/wp-login.php', '/wp-admin/', '/ru/nope/'])('leave %s alone', (p) => {

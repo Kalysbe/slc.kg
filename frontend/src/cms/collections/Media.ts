@@ -112,7 +112,7 @@ export const Media: CollectionConfig = {
     }],
   },
   fields: [
-    { name: 'alt', type: 'text', required: true, label: { ru: 'Альтернативный текст', en: 'Alternative text' } },
+    { name: 'alt', type: 'text', required: true, label: { ru: 'Что на картинке', en: 'Alternative text' }, admin: { description: { ru: 'Короткое описание: по нему картинку можно найти, его читают незрячим посетителям', en: 'A short description, for searching and for screen readers' } } },
     { name: 'caption', type: 'text', label: { ru: 'Подпись', en: 'Caption' } },
   ],
 };

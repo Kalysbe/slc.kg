@@ -112,7 +112,7 @@
               {
                 "id": 6034,
                 "label": "Продукт «Жашыл лизинг»",
-                "href": "/ru/%d0%b6%d0%b0%d1%88%d1%8b%d0%bb-%d0%bb%d0%b8%d0%b7%d0%b8%d0%bd%d0%b3/",
+                "href": "/%d0%b6%d0%b0%d1%88%d1%8b%d0%bb-%d0%bb%d0%b8%d0%b7%d0%b8%d0%bd%d0%b3/",
                 "type": "post_type",
                 "object": "page",
                 "objectId": 6030
@@ -563,7 +563,7 @@
               {
                 "id": 6040,
                 "label": "Green leasing",
-                "href": "/ru/green-leasing/",
+                "href": "/en/green-leasing/",
                 "type": "post_type",
                 "object": "page",
                 "objectId": 6036
