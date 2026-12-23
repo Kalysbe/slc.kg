@@ -2,10 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Media files (/wp-content/uploads/…) served from a directory instead of WordPress, when UPLOADS_DIR
- * is set. Only these file types are served: the uploads folder of the hacked site also holds PHP and
+ * The old site's media files (/wp-content/uploads/…), copied by `npm run uploads:copy` into uploads/ or
+ * UPLOADS_DIR. Only these file types are served: the uploads folder of the hacked site also held PHP and
  * HTML files that must never reach a visitor.
  */
+export const uploadsDir = () => process.env.UPLOADS_DIR || path.join(/* turbopackIgnore: true */ process.cwd(), 'uploads');
+
 export const MEDIA_TYPES: Record<string, string> = {
   png: 'image/png',
   jpg: 'image/jpeg',

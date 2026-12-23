@@ -49,3 +49,6 @@ next-env.d.ts
 # what the admin panel published (src/cms/publish.ts); documents sent with applications
 /cms-content/
 /cms-private/
+
+# the old site's images and documents (npm run uploads:copy)
+/uploads/

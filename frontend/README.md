@@ -4,9 +4,8 @@
 
 ## Как это устроено
 
-Миграция идёт постранично («strangler»): Next.js отдаёт уже переписанные страницы,
-а всё остальное прозрачно проксирует на WordPress (`fallback`-rewrite в `next.config.ts`).
-Сайт всегда работает целиком.
+Сайт работает без WordPress: страницы, картинки, документы, формы, поиск, RSS и карту сайта отдаёт Next.js.
+WordPress нужен только для повторной выгрузки содержимого и скриншотной сверки со старым сайтом.
 
 | Что | Где |
 |---|---|
@@ -21,7 +20,7 @@
 | **Контент, опубликованный из админки** | `cms-content/` (или `CMS_CONTENT_DIR`), читается через `src/content/store.ts` поверх `src/content/` |
 | Тесты эквивалентности: компонент выдаёт тот же HTML, что WordPress | `src/components/**/*.test.tsx` (`npm test`) |
 | CSS/JS/шрифты темы и плагинов (те же пути) | `public/wp-content/…`, `public/wp-includes/…` |
-| Медиафайлы `/wp-content/uploads/…` | пока отдаёт WordPress (через прокси) |
+| Медиафайлы `/wp-content/uploads/…` | `uploads/` (или `UPLOADS_DIR`), не в Git; копирует `npm run uploads:copy` |
 
 ### Этапы
 1. **Импорт** — страница один раз конвертируется из HTML WordPress в React-компоненты
@@ -29,7 +28,7 @@
    поэтому страница совпадает пиксель в пиксель.
 2. **Рефакторинг** — сгенерированные компоненты постепенно переносятся в `src/components`
    и переводятся на данные (меню, тексты, новости — из CMS), jQuery-поведение переписывается на React.
-3. **Отключение WordPress** — когда прокси больше не нужен.
+3. **Отключение WordPress** — сделано.
 
 После каждого шага — **скриншотная сверка** с оригиналом.
 
@@ -129,15 +128,15 @@ floating_element, floating_image, image, button, text, service (+ иконки),
 ### Страница 404
 - `node scripts/legacy/export-404.mjs` → `src/content/notFound.json`: страница «не найдено» на каждом языке
   (шаблон темы `404.php` с настройками темы), маршрут `src/app/(bb)/bb-404/[lang]`.
-- Пока за Next.js стоит WordPress, неизвестные адреса уходят к нему. При `LEGACY_ORIGIN=none` (без WordPress)
-  `src/proxy.ts` отдаёт на них эту страницу со статусом 404. `notFound()` в маршруте не используется:
+- На неизвестные адреса `src/proxy.ts` отдаёт эту страницу со статусом 404. `notFound()` в маршруте не используется:
   при собственном корневом layout Next.js отдал бы вместо страницы свою аварийную оболочку.
 - Сравнение адресов, которые у WordPress и Next.js разные: `npm run visual:compare -- /ru/нет-такой/=/bb-404/ru/`.
 
-### Работа без WordPress (`LEGACY_ORIGIN=none`)
-- **Медиафайлы** `/wp-content/uploads/…` — из папки `UPLOADS_DIR` (`src/app/bb-media`, `src/lib/media.ts`). Отдаются
-  только картинки, PDF, DOCX/XLSX и CSS Elementor; `.php`, `.html` и прочее из uploads — 404 (в uploads взломанного
-  сайта лежат `.php`). Без `UPLOADS_DIR` медиа по-прежнему отдаёт WordPress.
+### Работа без WordPress
+- **Медиафайлы** `/wp-content/uploads/…` — из папки `uploads/` (`src/app/bb-media`, `src/lib/media.ts`; другая папка — `UPLOADS_DIR`).
+  `npm run uploads:copy -- [папка uploads WordPress]` копирует туда только то, что использует сайт (картинки со всеми размерами,
+  документы), и только если содержимое файла соответствует типу. Папка (~830 МБ) не в Git: на новой машине её копируют отдельно.
+  Отдаются только картинки, PDF, DOCX/XLSX и CSS Elementor; `.php`, `.html` и прочее — 404.
 - **Карта Кыргызстана** на главных: `node scripts/legacy/export-kmap.mjs` → `src/content/kmap.json` (айыл аймаки, их
   показатели, иерархия областей/районов) и ответы WordPress → `src/test/fixtures/kmap/`. AJAX-запросы карты
   (`admin-ajax.php?action=kmap_…`) отвечает `src/app/api/kmap` (`src/lib/kmap.ts`, перенос `includes/data.php`);
@@ -150,10 +149,10 @@ floating_element, floating_image, image, button, text, service (+ иконки),
   `/sitemap_index.xml`. Адреса, которых Next.js не отдаёт (страницы айыл аймаков плагина карты, автор, `/cases/`,
   служебные страницы темы), из карт убираются, пустые карты — из индекса.
 - **RSS**: `node scripts/legacy/export-feeds.mjs` (после `export-sitemaps.mjs`) обходит все отдаваемые страницы
-  в WordPress и сохраняет ссылки на ленты из их `<head>` (`src/content/feeds.json`, их выводит `legacyMetadata` и
-  в режиме с WordPress) и сами ленты (`feedBodies.json`, отдаёт `src/app/bb-feed`). Ленты комментариев WordPress
+  в WordPress и сохраняет ссылки на ленты из их `<head>` (`src/content/feeds.json`, их выводит `legacyMetadata`) и сами ленты (`feedBodies.json`, отдаёт `src/app/bb-feed`). Ленты комментариев WordPress
   объявляет, но отвечает на них 404 — без WordPress так же.
-- Пока WordPress стоит за Next.js, карта Кыргызстана, медиа, карты сайта, RSS и robots.txt идут к нему.
+- Если задать `LEGACY_ORIGIN` (адрес WordPress) при сборке и запуске, карта Кыргызстана, медиа, карты сайта, RSS, robots.txt
+  и неизвестные адреса снова пойдут к нему.
 
 ### Подвал на записях, лентах и проектах
 Эти страницы собраны не Bold Builder, и WordPress пропускает шаблон подвала через `wpautop`: нет обёртки `bt_bb_wrapper`,
@@ -164,7 +163,8 @@ floating_element, floating_image, image, button, text, service (+ иконки),
 
 ## Разработка
 
-Нужен запущенный локальный WordPress на `http://localhost:8080` (см. `../docker-compose.local.yml`).
+Нужны папка `uploads/` (`npm run uploads:copy`) и база админки (см. ниже). Локальный WordPress на `http://localhost:8080`
+(`../docker-compose.local.yml`) — только для выгрузки и скриншотной сверки.
 
 ```powershell
 npm install
@@ -200,7 +200,8 @@ npm run visual:compare -- /ru/home/
 и `visual-diff/report.json`.
 
 ### Переменные окружения
-- `LEGACY_ORIGIN` — адрес WordPress (по умолчанию `http://localhost:8080`)
+- `UPLOADS_DIR` — картинки и документы старого сайта (по умолчанию `uploads`)
+- `LEGACY_ORIGIN` — адрес WordPress за сайтом (по умолчанию `none` — его нет); скрипты выгрузки и сверки берут `http://localhost:8080`
 - `NEXT_PUBLIC_SITE_URL` — публичный адрес сайта для canonical/OG (по умолчанию `https://slc.kg`)
 - `DATABASE_URL`, `PAYLOAD_SECRET` — админка и формы заявок (см. ниже); локально в `frontend/.env.local`
 - `CMS_CONTENT_DIR` — куда админка публикует (по умолчанию `cms-content`; пустое значение выключает публикацию)

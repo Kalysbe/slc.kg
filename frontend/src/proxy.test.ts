@@ -28,7 +28,7 @@ describe('isBlockedPath', () => {
   ])('allows %s', (p) => expect(isBlockedPath(p)).toBe(false));
 });
 
-// Without WordPress (LEGACY_ORIGIN=none) every address Next.js does not serve gets the 404 page.
+// Without WordPress (the default) every address Next.js does not serve gets the 404 page.
 describe('ownRoute', () => {
   it.each(['/', '/ru/home/', '/en/home-english/', '/api/leasing-schedule/', '/bb-404/ru/', '/favicon.ico', '/wp-content/themes/avantage/style.css', '/admin', '/admin/', '/admin/collections/news/', '/cms-api/users/me'])(
     'serves %s itself',
@@ -50,14 +50,32 @@ describe('notFoundRewrite', () => {
 });
 
 describe('mediaRewrite', () => {
-  const target = (p: string, dir?: string) => {
-    const res = mediaRewrite(new NextRequest(`http://localhost${p}`), dir);
+  afterEach(() => vi.unstubAllEnvs());
+  const target = (p: string, env: Record<string, string>) => {
+    for (const [k, v] of Object.entries({ LEGACY_ORIGIN: '', UPLOADS_DIR: '', ...env })) vi.stubEnv(k, v);
+    const res = mediaRewrite(new NextRequest(`http://localhost${p}`));
     return res && new URL(res.headers.get('x-middleware-rewrite')!).pathname;
   };
-  it('serves library images itself, WordPress uploads only from UPLOADS_DIR', () => {
-    expect(target('/wp-content/uploads/cms/a.png', '')).toBe('/bb-media/cms/a.png');
-    expect(target('/wp-content/uploads/2025/10/a.png', '')).toBeNull();
-    expect(target('/wp-content/uploads/2025/10/a.png', '/data')).toBe('/bb-media/2025/10/a.png');
+  const old = '/wp-content/uploads/2025/10/a.png';
+  const wordpress = { LEGACY_ORIGIN: 'http://wordpress' };
+  it('serves uploads itself by default', () => {
+    expect(target(old, {})).toBe('/bb-media/2025/10/a.png');
+    expect(target(old, { LEGACY_ORIGIN: 'none' })).toBe('/bb-media/2025/10/a.png');
+  });
+  it('leaves them to a WordPress behind it, except library images or with UPLOADS_DIR', () => {
+    expect(target(old, wordpress)).toBeNull();
+    expect(target('/wp-content/uploads/cms/a.png', wordpress)).toBe('/bb-media/cms/a.png');
+    expect(target(old, { ...wordpress, UPLOADS_DIR: '/data' })).toBe('/bb-media/2025/10/a.png');
+  });
+});
+
+describe('without LEGACY_ORIGIN', () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it('serves feeds and unknown addresses itself', () => {
+    vi.stubEnv('LEGACY_ORIGIN', '');
+    const to = (p: string) => new URL(proxy(new NextRequest(`http://localhost${p}`)).headers.get('x-middleware-rewrite')!).pathname;
+    expect(to('/ru/feed/')).toMatch(/^\/bb-feed\//);
+    expect(to('/wp-login/')).toBe('/bb-404/ky/');
   });
 });
 

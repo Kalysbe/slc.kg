@@ -33,11 +33,14 @@ export function isBlockedPath(pathname: string): boolean {
   return BLOCKED.test(path.replace(/\\/g, '/').replace(/\/{2,}/g, '/'));
 }
 
+/** An address in LEGACY_ORIGIN puts a WordPress behind the site (next.config.ts); by default there is none. */
+const hasWordPress = () => (process.env.LEGACY_ORIGIN || 'none') !== 'none';
+
 export function proxy(request: NextRequest) {
   if (isBlockedPath(request.nextUrl.pathname)) {
     return new NextResponse('Not Found', { status: 404, headers: { 'content-type': 'text/plain' } });
   }
-  // Media files from UPLOADS_DIR instead of WordPress (only image/document types, see src/lib/media.ts).
+  // Media files from the uploads folder (only image/document types, see src/lib/media.ts).
   const media = mediaRewrite(request);
   if (media) return media;
   // Site search. The query segment starts with "_" so that an empty query is still a segment.
@@ -58,7 +61,7 @@ export function proxy(request: NextRequest) {
   // Old addresses WordPress sends on to the present ones.
   const moved = request.method === 'GET' || request.method === 'HEAD' ? legacyRedirect(request.nextUrl.pathname) : null;
   if (moved) return NextResponse.redirect(new URL(moved + request.nextUrl.search, request.url), 301);
-  if (process.env.LEGACY_ORIGIN === 'none') {
+  if (!hasWordPress()) {
     // The Kyrgyzstan map's AJAX requests (see src/app/api/kmap).
     if (kmapAjax(request)) return NextResponse.rewrite(new URL(`/api/kmap/${request.nextUrl.search}`, request.url));
     const sitemap = sitemapRoute(request);
@@ -87,9 +90,10 @@ const UPLOADS = '/wp-content/uploads/';
 /** Images from the CMS media library: always Next.js' own (src/app/bb-media), never WordPress'. */
 const CMS_UPLOADS = `${UPLOADS}cms/`;
 
-export function mediaRewrite(request: NextRequest, uploadsDir = process.env.UPLOADS_DIR) {
+/** With a WordPress behind, uploads are its business unless UPLOADS_DIR is set. */
+export function mediaRewrite(request: NextRequest, own = !hasWordPress() || Boolean(process.env.UPLOADS_DIR)) {
   const p = request.nextUrl.pathname;
-  if (!p.startsWith(UPLOADS) || (!uploadsDir && !p.startsWith(CMS_UPLOADS))) return null;
+  if (!p.startsWith(UPLOADS) || (!own && !p.startsWith(CMS_UPLOADS))) return null;
   return NextResponse.rewrite(new URL(`/bb-media/${p.slice(UPLOADS.length)}${request.nextUrl.search}`, request.url));
 }
 
@@ -102,7 +106,7 @@ const OWN_ROUTES = /^\/(?:ru\/home\/|en\/home-english\/|api\/|bb-[\w-]+\/)?$|^\/
 export const ownRoute = (pathname: string) => OWN_ROUTES.test(pathname);
 
 /**
- * Without WordPress behind (LEGACY_ORIGIN=none), any other address gets the theme's 404 page of its
+ * Without WordPress behind (the default), any other address gets the theme's 404 page of its
  * language, with status 404.
  */
 export function notFoundRewrite(request: NextRequest) {
