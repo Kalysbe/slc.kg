@@ -121,9 +121,9 @@ function Element({ el, autop }: { el: BbElement; autop: boolean }) {
     case 'heading':
       return <Headline text={el.text} superheadline={el.superheadline} />;
     case 'contact':
-      // Gold icon + text line; the text is also the link title.
+      // Gold icon + text line; the text is also the link title. A web address (the map) opens in a new tab.
       return (
-        <Icon colorScheme={4} style="borderless" size="xsmall" href={el.href} target="_self" iconSet="fontawesome5solid" glyph={el.glyph} text={el.text} />
+        <Icon colorScheme={4} style="borderless" size="xsmall" href={el.href} target={/^https?:/i.test(el.href) ? '_blank' : '_self'}iconSet="fontawesome5solid" glyph={el.glyph} text={el.text} />
       );
     case 'social':
       // Round filled icon without text.

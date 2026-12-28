@@ -71,4 +71,13 @@ describe('footer markup details the theme depends on', () => {
     expect(mobileRows).toHaveLength(2);
     for (const row of mobileRows) expect(row).not.toContain('data-bb-version');
   });
+
+  it('opens the map in a new tab, phones and mail in the same one', () => {
+    const content = JSON.parse(JSON.stringify(siteFooter('ru')).replaceAll('tel:6192708578', 'https://2gis.kg/bishkek/firm/1'));
+    const links = normalizedHtml(<SiteFooter content={content} currentPath="/ru/home/" homeHref="/ru/home/" />).match(/<a [^>]*>/g) ?? [];
+    const map = links.filter((a) => a.includes('2gis.kg'));
+    expect(map.length).toBeGreaterThan(0);
+    for (const a of map) expect(a).toContain('target="_blank"');
+    for (const a of links.filter((l) => /href="(tel|mailto):/.test(l))) expect(a).toContain('target="_self"');
+  });
 });
