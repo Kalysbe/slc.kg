@@ -1,5 +1,5 @@
 // Collection hooks that put saved changes on the site (src/cms/publish.ts).
-import { APIError, type CollectionAfterChangeHook, type CollectionAfterDeleteHook, type PayloadRequest } from 'payload';
+import { APIError, type CollectionAfterChangeHook, type CollectionAfterDeleteHook, type GlobalAfterChangeHook, type PayloadRequest } from 'payload';
 import { cmsContentDir } from '../content/store.ts';
 import { publishSite, readSite, siteFiles } from './publish.ts';
 
@@ -40,6 +40,11 @@ export const publishAfterChange: CollectionAfterChangeHook = async ({ doc, previ
 
 export const publishAfterDelete: CollectionAfterDeleteHook = async ({ doc, req }) => {
   if (shown(doc)) await publish(req);
+  return doc;
+};
+
+export const publishGlobal: GlobalAfterChangeHook = async ({ doc, req }) => {
+  await publish(req);
   return doc;
 };
 

@@ -2,19 +2,11 @@ import { randomUUID } from 'node:crypto';
 import type { CollectionSlug, Payload } from 'payload';
 import { applicationMailEnabled, notifyApplication } from '../cms/email.ts';
 
-export const MAX_FILE_SIZE = 30 * 1024 * 1024;
-export const MAX_REQUEST_SIZE = 100 * 1024 * 1024;
-export const MAX_FILES = 20;
+/** Three short text fields and a reCAPTCHA token; the form takes no files. */
+export const MAX_REQUEST_SIZE = 64 * 1024;
 export const formLanguages: Record<string, 'ru' | 'ky' | 'en'> = { '1521': 'ru', '4480': 'ky', '4481': 'en' };
 const formLanguage = (id: string) => Object.hasOwn(formLanguages, id) ? formLanguages[id] : undefined;
-const FILE_FIELD = 'multilinefile-41';
 const TEXT_FIELDS = ['org-name', 'director-name', 'contact'];
-const MIME: Record<string, string> = {
-  pdf: 'application/pdf', txt: 'text/plain',
-  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-};
 
 export const applicationMessages = {
   ru: {
@@ -22,24 +14,21 @@ export const applicationMessages = {
     ng: 'При попытке отправить ваше сообщение произошла ошибка. Пожалуйста, повторите попытку позже',
     validation: 'В одном или нескольких полях указана ошибка. Пожалуйста, проверьте и повторите попытку',
     required: 'Это поле является обязательным для заполнения', tooLong: 'Поле слишком длинное',
-    type: 'Допустимый формат файлов: pdf,txt,pptx,xlsx,docx', tooLarge: 'Файл слишком большой.',
-    upload: 'Произошла неизвестная ошибка при загрузке файла.', tel: 'Номер телефона введен некорректно',
+    tel: 'Номер телефона введен некорректно',
   },
   ky: {
     ok: 'Билдирүүңүз үчүн рахмат. Ал ийгиликтүү жөнөтүлдү',
     ng: 'Билдирүүңүздү жөнөтүүгө аракет кылып жатканда ката кетти. Сураныч, кийинчерээк кайра аракет кылыңыз',
     validation: 'Бир же бир нече талаада ката көрсөтүлгөн. Сураныч, текшерип көрүңүз',
     required: 'Бул талаа толтуруу үчүн милдеттүү болуп саналат', tooLong: 'Чети өтө узун',
-    type: 'Файлдын уруксат берилген форматы: pdf,txt,pptx,xlsx,docx', tooLarge: 'Файл өтө чоң.',
-    upload: 'Файлды жүктөөдө белгисиз ката кетти.', tel: 'Телефон номери туура эмес киргизилген',
+    tel: 'Телефон номери туура эмес киргизилген',
   },
   en: {
     ok: 'Thank you for your message. It has been sent successfully.',
     ng: 'An error occurred when sending the message. Please try again later.',
     validation: 'One or more fields contain erroneous data. Please check them and try again.',
     required: 'It is important to fill in this field.', tooLong: 'There is too much data inserted in this field.',
-    type: 'You are not allowed to upload files of this type.', tooLarge: 'Uploaded file is too big.',
-    upload: 'There was an error uploading the file to the server.', tel: 'Enter the phone number.',
+    tel: 'Enter the phone number.',
   },
 };
 
@@ -55,21 +44,8 @@ export function applicationSchema(id: string) {
         ...(field === 'contact' ? [{ rule: 'tel', field, error: m.tel }] : []),
         { rule: 'maxlength', field, threshold: 400, error: m.tooLong },
       ]),
-      { rule: 'requiredfile', field: FILE_FIELD, error: m.required },
-      { rule: 'file', field: FILE_FIELD, accept: Object.keys(MIME).map((ext) => `.${ext}`), error: m.type },
-      // SWV maxfilesize sums all files, whereas the multiline plugin limits each file separately.
-      // Per-file limits and signatures are checked by the feedback endpoint.
     ],
   };
-}
-
-export function safeApplicationFilename(filename: string): string {
-  const basename = filename.replace(/\\/g, '/').split('/').pop() || 'document';
-  const extension = /\.([a-z0-9]+)$/i.exec(basename)?.[1].toLowerCase();
-  const stem = basename.slice(0, extension ? -extension.length - 1 : undefined)
-    .normalize('NFKD').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 80);
-  const name = !stem || /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(stem) ? 'document' : stem;
-  return extension ? `${name}.${extension}` : name;
 }
 
 function isTel(value: string) {
@@ -78,13 +54,12 @@ function isTel(value: string) {
   return /^[+]?[0-9]+$/.test(phone) && phone.length > 5 && phone.length < 16;
 }
 
-type InvalidField = { field: string; message: string; idref: string | null; error_id: string };
-type Upload = { data: Buffer; name: string; mimetype: string; size: number };
+type InvalidField = { field: string; message: string; idref: null; error_id: string };
 const fieldError = (field: string, message: string, unit: string): InvalidField => ({
-  field, message, idref: field === FILE_FIELD ? 'docs-files' : null, error_id: `${unit}-ve-${field}`,
+  field, message, idref: null, error_id: `${unit}-ve-${field}`,
 });
 
-export async function validateApplication(data: FormData, lang: 'ru' | 'ky' | 'en', unit: string) {
+function validateApplication(data: FormData, lang: 'ru' | 'ky' | 'en', unit: string) {
   const m = applicationMessages[lang];
   const errors: InvalidField[] = [];
   const values = TEXT_FIELDS.map((field) => {
@@ -94,28 +69,7 @@ export async function validateApplication(data: FormData, lang: 'ru' | 'ky' | 'e
     if (error) errors.push(fieldError(field, error, unit));
     return value;
   });
-  const entries = data.getAll(`${FILE_FIELD}[]`);
-  const files = entries.filter((entry): entry is File => typeof entry !== 'string' && !!entry.name);
-  const count = Array.from(data.values()).filter((entry) => typeof entry !== 'string' && !!entry.name).length;
-  const uploads: Upload[] = [];
-  let fileError = entries.some((entry) => typeof entry === 'string' && entry !== '') ? m.upload : !files.length ? m.required : count > MAX_FILES ? m.upload : '';
-  if (!fileError) {
-    for (const file of files) {
-      const ext = /\.([a-z0-9]+)$/i.exec(file.name)?.[1].toLowerCase() || '';
-      if (!Object.hasOwn(MIME, ext)) { fileError = m.type; break; }
-      if (file.size > MAX_FILE_SIZE) { fileError = m.tooLarge; break; }
-      try {
-        const bytes = Buffer.from(await file.arrayBuffer());
-        if (!bytes.length) { fileError = m.upload; break; }
-        const valid = ext === 'pdf' ? bytes.subarray(0, 5).toString() === '%PDF-'
-          : ext === 'txt' ? !bytes.includes(0) : bytes[0] === 0x50 && bytes[1] === 0x4b;
-        if (!valid) { fileError = m.type; break; }
-        uploads.push({ data: bytes, name: safeApplicationFilename(file.name), mimetype: MIME[ext], size: bytes.length });
-      } catch { fileError = m.upload; break; }
-    }
-  }
-  if (fileError) errors.push(fieldError(FILE_FIELD, fileError, unit));
-  return { errors, uploads, application: { organization: values[0], director: values[1], phone: values[2], lang } };
+  return { errors, application: { organization: values[0], director: values[1], phone: values[2], lang } };
 }
 
 const attempts = new Map<string, { tries: number; sent: number; until: number }>();
@@ -187,38 +141,40 @@ export async function applicationFeedback(request: Request, id: string) {
     into: `#${unit}`, invalid_fields,
   });
   const limit = rateLimit(request);
+  // Far past the limits below: do not even read the request.
+  if (limit.tries > 60) return cf7Error('wpcf7_too_many_requests', 'Too many requests.', 429);
   let data: FormData;
   try { data = await boundedFormData(request); }
   catch (error) {
-    return reply('validation_failed', [fieldError(FILE_FIELD, error instanceof RangeError ? m.tooLarge : m.upload, unit)]);
+    return error instanceof RangeError
+      ? cf7Error('wpcf7_request_too_large', 'The request is too large.', 413)
+      : cf7Error('wpcf7_bad_request', 'The request could not be read.', 400);
+  }
+  // Browsers send an empty, nameless file for a file field left blank.
+  if (Array.from(data.values()).some((entry) => typeof entry !== 'string' && (entry.name || entry.size))) {
+    return cf7Error('wpcf7_files_not_accepted', 'Files are not accepted.', 400);
   }
   const tag = data.get('_wpcf7_unit_tag');
   unit = typeof tag === 'string' ? tag.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 200) : '';
   if (!unit) return cf7Error('wpcf7_unit_tag_not_found', 'There is no valid unit tag.', 400);
   if (limit.tries > 30 || limit.sent >= 5) return reply('spam');
-  const { errors, uploads, application } = await validateApplication(data, lang, unit);
+  const { errors, application } = validateApplication(data, lang, unit);
   if (errors.length) return reply('validation_failed', errors);
   limit.sent++;
   if (await recaptchaSpam(data)) return reply('spam');
-  let payload: Payload | undefined;
-  const savedFiles: (string | number)[] = [];
+  let payload: Payload;
   let applicationId: string | number;
   try {
     const { getPayload } = await import('payload');
     const { default: config } = await import('../payload.config.ts');
     payload = await getPayload({ config });
-    for (const file of uploads) {
-      const saved = await payload.create({ collection: 'application-files' as CollectionSlug, data: {} as never, file, overrideAccess: true });
-      savedFiles.push(saved.id);
-    }
     const saved = await payload.create({
       collection: 'applications' as CollectionSlug, overrideAccess: true,
-      data: { ...application, files: savedFiles, status: 'new', mailStatus: applicationMailEnabled() ? 'failed' : 'off', submittedAt: new Date().toISOString() } as never,
+      data: { ...application, status: 'new', mailStatus: applicationMailEnabled() ? 'failed' : 'off', submittedAt: new Date().toISOString() } as never,
     });
     applicationId = saved.id;
   } catch (error) {
     console.error('Application not saved:', error);
-    if (payload) await Promise.allSettled(savedFiles.map((fileId) => payload!.delete({ collection: 'application-files' as never, id: fileId, overrideAccess: true })));
     return reply('mail_failed');
   }
   const mailStatus = await notifyApplication(payload, application, applicationId, new URL(request.url).origin);

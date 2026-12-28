@@ -1,14 +1,25 @@
 /**
  * AJAX answers of the Kyrgyzstan map plugin (kyrgyzstan-map-plugin, includes/data.php), computed from
- * the exported data (src/content/kmap.json, scripts/legacy/export-kmap.mjs).
+ * the exported data (src/content/kmap.json, scripts/legacy/export-kmap.mjs) or what the admin panel published.
  */
-import data from '@/content/kmap.json';
+import { readContent } from '@/content/store';
 
 export type KmapData = {
   terms: { id: number; name: string; parent: number }[];
   /** In WP_Query's order (newest first): the sums are floating point, so the order is kept. */
   places: { id: number; title: string; terms: number[]; meta: Record<string, string> }[];
+  /** Date of the report under the map, "11.03.2026"; absent: the one WordPress printed. */
+  updated?: string;
 };
+
+const published = () => readContent<KmapData>('kmap.json');
+
+/** Puts the published report date into the map's settings script. */
+export function withReportDate<S extends { code?: string }>(scripts: S[]): S[] {
+  const date = published().updated;
+  if (!date) return scripts;
+  return scripts.map((s) => (s.code?.includes('var kmapData') ? { ...s, code: s.code.replace(/"lastUpdated":"[^"]*"/, () => `"lastUpdated":${JSON.stringify(date)}`) } : s));
+}
 
 const INDUSTRIES = ['agriculture', 'processing', 'transport', 'construction', 'industry', 'energy', 'education', 'healthcare'];
 const METRICS = ['leasing_amount', 'equipment_quantity'];
@@ -43,7 +54,7 @@ function inHierarchy(d: KmapData, name: string) {
 }
 
 /** kmap_get_stats(): leasing amount and equipment count per industry, summed over the matching places. */
-export function kmapStats(level: string, name: string, code: string, d: KmapData = data): Stats {
+export function kmapStats(level: string, name: string, code: string, d: KmapData = published()): Stats {
   const places =
     level === 'region' || level === 'district'
       ? inHierarchy(d, name)
@@ -57,6 +68,6 @@ export function kmapStats(level: string, name: string, code: string, d: KmapData
 }
 
 /** kmap_get_ayyl_aymaks_by_district(): the places of a district with their own figures. */
-export function kmapPlaces(district: string, d: KmapData = data) {
+export function kmapPlaces(district: string, d: KmapData = published()) {
   return inHierarchy(d, district).map((p) => ({ name: p.title, code: p.meta.code ?? '', stats: kmapStats('ayyl_aymak', p.title, p.meta.code ?? '', d) }));
 }

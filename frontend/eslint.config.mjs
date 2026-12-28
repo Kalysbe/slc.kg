@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     "src/legacy/generated/**",
     "public/wp-content/**",
     "public/wp-includes/**",
+    // Third-party libraries, as published.
+    "public/vendor/**",
   ]),
 ]);
 

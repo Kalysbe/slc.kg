@@ -76,7 +76,7 @@ export function ImagePicker({ images, current, button, onPick }: PickerProps) {
   useEffect(() => { if (open) dialog.current?.showModal(); }, [open]);
   const close = () => { dialog.current?.close(); setOpen(false); };
   const q = query.trim().toLowerCase();
-  const found = images.filter((i) => !q || i.title.toLowerCase().includes(q) || i.url.toLowerCase().includes(q));
+  const found = images.filter((i) => !i.copy || current === i.id || current === i.url).filter((i) => !q || i.title.toLowerCase().includes(q) || i.url.toLowerCase().includes(q));
   const groups = [[t.library, found.filter((i) => i.own)], [t.site, found.filter((i) => !i.own)]] as const;
 
   return (

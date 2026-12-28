@@ -27,7 +27,8 @@ export const Applications: CollectionConfig = {
         { value: 'en', label: { ru: 'Английский', en: 'English' } },
       ],
     }),
-    serverField({ name: 'files', type: 'relationship', relationTo: 'application-files' as never, hasMany: true, required: true, label: { ru: 'Документы', en: 'Documents' } }),
+    // Only on applications sent while the form still took documents.
+    serverField({ name: 'files', type: 'relationship', relationTo: 'application-files' as never, hasMany: true, label: { ru: 'Документы', en: 'Documents' } }),
     {
       name: 'status', type: 'select', required: true, defaultValue: 'new', label: { ru: 'Статус', en: 'Status' },
       options: [

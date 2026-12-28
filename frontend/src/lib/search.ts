@@ -1,4 +1,5 @@
 // Server-only: the site search (/?s=…), as WordPress does it: posts, pages and projects of the language.
+import { withoutBlocks } from '@/cms/blockMarks';
 import type { Lang } from '@/content/types';
 import type { BbPageFull } from '@/content/pages/load';
 import type { PageEntry } from '@/content/pages/served';
@@ -27,7 +28,7 @@ const postDoc = (type: 'post' | 'portfolio') => (post: Post): Doc => ({
   id: post.wpId,
   title: lower(post.title),
   excerpt: lower(post.excerpt ?? ''),
-  content: lower(post.content),
+  content: lower(withoutBlocks(post.content)),
 });
 
 function pageDocs(lang: Lang): Doc[] {

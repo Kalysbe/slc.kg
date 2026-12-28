@@ -41,7 +41,16 @@ describe('cmsMediaFile', () => {
   it('serves only images directly in the library directory', () => {
     vi.stubEnv('CMS_MEDIA_DIR', path.join(root, '2025', '10'));
     expect(cmsMediaFile(['logo.png'])?.type).toBe('image/png');
-    for (const s of [['doc.pdf'], ['icon.svg'], ['shell.php'], ['..', 'logo.png'], ['a', 'logo.png'], []]) expect(cmsMediaFile(s)).toBeNull();
+    for (const s of [['doc.pdf'], ['documents', 'logo.png'], ['documents', '..', 'logo.png'], ['icon.svg'], ['shell.php'], ['..', 'logo.png'], ['a', 'logo.png'], []]) expect(cmsMediaFile(s)).toBeNull();
+  });
+
+  it('serves documents, and only them, from their own folder', () => {
+    const dir = path.join(root, 'library');
+    fs.mkdirSync(path.join(dir, 'documents'), { recursive: true });
+    for (const name of ['plan.pdf', 'logo.png', 'page.html']) fs.writeFileSync(path.join(dir, 'documents', name), 'x');
+    vi.stubEnv('CMS_MEDIA_DIR', dir);
+    expect(cmsMediaFile(['documents', 'plan.pdf'])?.type).toBe('application/pdf');
+    for (const s of [['documents', 'logo.png'], ['documents', 'page.html'], ['documents'], ['other', 'plan.pdf'], ['documents', 'a', 'plan.pdf']]) expect(cmsMediaFile(s)).toBeNull();
   });
 });
 

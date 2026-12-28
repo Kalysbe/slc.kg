@@ -83,16 +83,18 @@ const prepareUpload: CollectionBeforeOperationHook = async ({ args, operation })
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: { ru: 'Изображение', en: 'Image' }, plural: { ru: 'Медиатека', en: 'Media library' } },
+  defaultSort: '-createdAt',
   admin: {
     useAsTitle: 'alt',
+    listSearchableFields: ['alt', 'filename'],
     group: { ru: 'Контент', en: 'Content' },
-    defaultColumns: ['filename', 'alt', 'updatedAt'],
-    description: { ru: 'JPEG, PNG, WebP или GIF. Рекомендуемый размер файла — до 10 МБ.', en: 'JPEG, PNG, WebP or GIF. Recommended file size: up to 10 MB.' },
+    defaultColumns: ['filename', 'alt', 'createdAt'],
+    description: { ru: 'JPEG, PNG, WebP, AVIF или GIF. Рекомендуемый размер файла — до 10 МБ.', en: 'JPEG, PNG, WebP, AVIF or GIF. Recommended file size: up to 10 MB.' },
   },
-  access: { read: () => true, create: canWrite, update: canWrite, delete: canPublish },
+  access: { read: canWrite, create: canWrite, update: canWrite, delete: canPublish },
   upload: {
     staticDir: mediaDir,
-    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'],
     imageSizes: IMAGE_SIZES,
     crop: false,
     focalPoint: false,
@@ -114,5 +116,7 @@ export const Media: CollectionConfig = {
   fields: [
     { name: 'alt', type: 'text', required: true, label: { ru: 'Что на картинке', en: 'Alternative text' }, admin: { description: { ru: 'Короткое описание: по нему картинку можно найти, его читают незрячим посетителям', en: 'A short description, for searching and for screen readers' } } },
     { name: 'caption', type: 'text', label: { ru: 'Подпись', en: 'Caption' } },
+    // Where it came from: { ids, files } of WordPress (scripts/cms/media.ts).
+    { name: 'wordpress', type: 'json', admin: { hidden: true } },
   ],
 };

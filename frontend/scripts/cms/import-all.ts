@@ -1,5 +1,6 @@
 // Everything the site shows → the CMS, then one publication: npm run cms:import [-- --force]
 // Records already in the CMS are left alone; --force overwrites them with the content of src/content.
+// The WordPress library is separate: npm run cms:media (it needs the WordPress files and database).
 // Each import runs in its own process: Payload keeps its database pool open until the process ends.
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -10,6 +11,7 @@ const steps = [
   ['import-suppliers.mjs', ...force],
   ['pages.ts', 'import', ...force],
   ['site.ts', 'import', ...force],
+  ['map.ts', ...force],
   ['news.ts', 'publish'],
 ];
 for (const [script, ...args] of steps) {

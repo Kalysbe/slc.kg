@@ -5,7 +5,7 @@
 import type { Post, PostEntry, PostTerm } from '../content/posts/load.ts';
 import type { Lang } from '../content/types.ts';
 import { PREFIX, currentHead, type ArticleKind, type HeadContext, type Translations } from './postHead.ts';
-import { richTextToHtml, type RichText } from './richText.ts';
+import { isEmptyRichText, richTextToHtml, type RichText } from './richText.ts';
 
 export type { ArticleKind };
 import { asciiSlug } from './slug.ts';
@@ -25,9 +25,8 @@ export type NewsDoc = {
   date: string;
   translationGroup?: string | null;
   url: string;
-  /** Which text field is used: `body` (visual editor) or `content` (HTML, imported posts). */
-  format?: 'visual' | 'html' | null;
   body?: RichText | null;
+  /** HTML of WordPress, used only while there is no `body`. */
   content?: string | null;
   /** Written by hand (projects); otherwise made from the text. */
   excerpt?: string | null;
@@ -67,7 +66,6 @@ export function postToDoc(post: Post, translationGroup?: string): NewsDoc {
     date: siteDateToIso(post.date),
     translationGroup: translationGroup ?? null,
     url: post.url,
-    format: 'html',
     content: post.content,
     excerpt: post.excerpt ?? null,
     thumbnail: post.thumbnail,
@@ -123,7 +121,7 @@ export function docToPost(doc: NewsDoc, ctx: HeadContext = {}): Post {
     url: doc.url,
     date: isoToSiteDate(doc.date),
     title: doc.title,
-    content: doc.format === 'visual' && doc.body ? richTextToHtml(doc.body, ctx.attachment) : (doc.content ?? ''),
+    content: doc.body && !isEmptyRichText(doc.body) ? richTextToHtml(doc.body, ctx) : (doc.content ?? ''),
     ...(doc.excerpt && { excerpt: doc.excerpt }),
     thumbnail: doc.cover ? MEDIA_ID_BASE + doc.cover : (doc.thumbnail ?? null),
     gallery: [...(doc.gallery ?? []), ...(doc.photos ?? []).map((id) => MEDIA_ID_BASE + id)],

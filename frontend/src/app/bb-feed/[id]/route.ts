@@ -1,3 +1,4 @@
+import { liveHomeLinks } from '@/legacy/liveLinks';
 import { feedXml } from '@/lib/feedBodies';
 
 /** WordPress' RSS feeds (/ru/feed/, /category/…/feed/, …) without WordPress behind; src/proxy.ts rewrites them here. */
@@ -10,5 +11,5 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const xml = /^\d+$/.test(id) ? feedXml(Number(id), SITE_URL) : undefined;
   if (xml === undefined) return new Response('Not Found', { status: 404 });
-  return new Response(xml, { headers: { 'content-type': 'application/rss+xml; charset=UTF-8' } });
+  return new Response(liveHomeLinks(xml), { headers: { 'content-type': 'application/rss+xml; charset=UTF-8' } });
 }

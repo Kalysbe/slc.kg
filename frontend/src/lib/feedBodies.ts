@@ -3,6 +3,7 @@ import type { ListEntry } from '@/content/lists/load';
 import type { Lang } from '@/content/types';
 import { derived, pathKey, readBundled, readContent } from '@/content/store';
 import { wpautop, wptexturize, TYPOGRAPHY } from '@/components/bb/engine/formatting';
+import { withoutBlocks } from '@/cms/blockMarks';
 import { excerptText } from './excerpt';
 import { feedPaths } from './feeds';
 
@@ -28,7 +29,7 @@ const cmsPosts = derived(() => {
 });
 
 function item(post: Post): string {
-  const content = wpautop(wptexturize(post.content, TYPOGRAPHY[post.lang]));
+  const content = wpautop(wptexturize(withoutBlocks(post.content), TYPOGRAPHY[post.lang]));
   return `<item>
 \t\t<title>${escapeXml(post.title)}</title>
 \t\t<link>{{SITE}}${escapeXml(post.url)}</link>

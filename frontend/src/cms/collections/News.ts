@@ -1,4 +1,4 @@
-import type { CollectionConfig, Condition } from 'payload';
+import type { CollectionConfig } from 'payload';
 import { canPublish, canWrite, publishedOrWriter } from '../access.ts';
 import { withUrl, type ArticleKind } from '../newsMapping.ts';
 import { publishHooks } from '../publishHooks.ts';
@@ -14,15 +14,11 @@ const LANG_OPTIONS = [
  * News posts. One document per language version, as on the WordPress site (Polylang keeps each
  * language as its own post, with its own URL); versions of one story share `translationGroup`.
  *
- * Imported posts keep their WordPress id and URL, so links and the rendered page stay identical.
- * Their text is the HTML WordPress kept (the site adds paragraphs on output, as WordPress does); new
- * posts are written in the visual editor. `format` says which of the two fields is used.
+ * Imported posts keep their WordPress id and URL, so links stay the same. Every text is written in the
+ * visual editor; those of WordPress were turned into it (htmlToRichText.ts).
  *
  * Completed projects ("cases") are the same kind of document at other addresses.
  */
-const isHtml: Condition = (data) => data?.format === 'html';
-const isVisual: Condition = (data) => data?.format !== 'html';
-
 const LABELS = {
   news: { singular: { ru: 'Новость', en: 'News post' }, plural: { ru: 'Новости', en: 'News' } },
   project: { singular: { ru: 'Проект', en: 'Project' }, plural: { ru: 'Проекты', en: 'Projects' } },
@@ -31,11 +27,15 @@ const LABELS = {
 const articles = (slug: string, kind: ArticleKind): CollectionConfig => ({
   slug,
   labels: LABELS[kind],
+  defaultSort: '-date',
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'lang', 'date', '_status'],
     listSearchableFields: ['title', 'url'],
+    pagination: { defaultLimit: 25, limits: [10, 25, 50, 100] },
     group: { ru: 'Контент', en: 'Content' },
+    // The saved draft on a page of the site, for signed-in users (src/app/(bb)/bb-preview).
+    preview: (doc) => (doc?.id ? `/bb-preview/${slug}/${doc.id}/` : null),
   },
   versions: { drafts: true, maxPerDoc: 50 },
   access: {
@@ -60,11 +60,11 @@ const articles = (slug: string, kind: ArticleKind): CollectionConfig => ({
     ],
   },
   fields: [
-    { name: 'title', type: 'text', required: true, label: { ru: 'Заголовок', en: 'Title' } },
+    { name: 'title', type: 'text', required: true, label: { ru: 'Заголовок', en: 'Title' }, admin: { components: { Cell: '/cms/components/ArticleCells.tsx#TitleCell' } } },
     {
       type: 'row',
       fields: [
-        { name: 'lang', type: 'select', required: true, options: LANG_OPTIONS, label: { ru: 'Язык', en: 'Language' }, admin: { width: '33%' } },
+        { name: 'lang', type: 'select', required: true, options: LANG_OPTIONS, label: { ru: 'Язык', en: 'Language' }, admin: { width: '33%', components: { Cell: '/cms/components/ArticleCells.tsx#LanguageCell' } } },
         {
           name: 'date',
           type: 'date',
@@ -102,30 +102,13 @@ const articles = (slug: string, kind: ArticleKind): CollectionConfig => ({
       },
     },
     {
-      name: 'format',
-      type: 'radio',
-      defaultValue: 'visual',
-      label: { ru: 'Текст', en: 'Text' },
-      options: [
-        { value: 'visual', label: { ru: 'Визуальный редактор', en: 'Visual editor' } },
-        { value: 'html', label: { ru: 'HTML (перенесённые записи)', en: 'HTML (imported posts)' } },
-      ],
-      admin: { description: { ru: 'На сайт идёт только выбранный вариант; второй сохраняется, но не показывается', en: 'Only the chosen one is shown on the site; the other is kept' } },
-    },
-    {
       name: 'body',
       type: 'richText',
       label: { ru: 'Текст', en: 'Text' },
-      admin: { condition: isVisual },
-      validate: (v: unknown, { siblingData }: { siblingData: unknown }) => (isHtml(siblingData as never, {}, {} as never) || !isEmptyRichText(v) ? true : 'Введите текст'),
+      validate: (v: unknown) => (isEmptyRichText(v) ? 'Введите текст' : true),
     },
-    {
-      name: 'content',
-      type: 'code',
-      label: { ru: 'Текст (HTML)', en: 'Text (HTML)' },
-      validate: (v: unknown, { siblingData }: { siblingData: unknown }) => (isVisual(siblingData as never, {}, {} as never) || (typeof v === 'string' && v.trim()) ? true : 'Введите текст'),
-      admin: { condition: isHtml, language: 'html', description: { ru: 'Абзацы — пустой строкой, как в WordPress', en: 'Separate paragraphs with a blank line, as in WordPress' } },
-    },
+    // The HTML an imported article had in WordPress: kept as it was, not shown while there is a text above.
+    { name: 'content', type: 'textarea', admin: { hidden: true } },
     {
       type: 'row',
       fields: [
@@ -167,7 +150,7 @@ const articles = (slug: string, kind: ArticleKind): CollectionConfig => ({
       type: 'number',
       unique: true,
       index: true,
-      admin: { readOnly: true, position: 'sidebar', description: { ru: 'id в WordPress (у перенесённых)', en: 'WordPress id (imported posts)' } },
+      admin: { condition: (data) => !!data?.wpId, readOnly: true, position: 'sidebar', description: { ru: 'id в WordPress (у перенесённых)', en: 'WordPress id (imported posts)' } },
     },
   ],
 });

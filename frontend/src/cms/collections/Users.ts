@@ -1,4 +1,4 @@
-﻿import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload';
+import { APIError, type CollectionBeforeChangeHook, type CollectionBeforeOperationHook, type CollectionConfig } from 'payload';
 import { ROLES, ROLE_LABELS, hasRole, isAdmin, isAdminField } from '../access.ts';
 
 /**
@@ -12,6 +12,14 @@ export const firstUserIsAdmin: CollectionBeforeChangeHook = async ({ data, opera
   return data;
 };
 
+export const MIN_PASSWORD = 12;
+/** Payload itself accepts three characters. Passwords already set keep working until they are changed. */
+export const longPassword: CollectionBeforeOperationHook = ({ args, operation }) => {
+  const password = ['create', 'update', 'updateByID', 'resetPassword'].includes(operation) ? (args as { data?: { password?: unknown } }).data?.password : undefined;
+  if (typeof password === 'string' && password && password.length < MIN_PASSWORD) throw new APIError(`Пароль должен быть не короче ${MIN_PASSWORD} символов`, 400, undefined, true);
+  return args;
+};
+
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: { ru: 'Пользователь', en: 'User' }, plural: { ru: 'Пользователи', en: 'Users' } },
@@ -20,6 +28,8 @@ export const Users: CollectionConfig = {
     maxLoginAttempts: 5,
     lockTime: 15 * 60 * 1000,
     tokenExpiration: 8 * 60 * 60, // one working day, seconds
+    // Never over plain http (browsers make an exception for localhost).
+    cookies: { sameSite: 'Lax', secure: process.env.NODE_ENV === 'production' },
   },
   admin: {
     useAsTitle: 'email',
@@ -34,7 +44,7 @@ export const Users: CollectionConfig = {
     delete: isAdmin,
     admin: ({ req }) => !!req.user,
   },
-  hooks: { beforeChange: [firstUserIsAdmin] },
+  hooks: { beforeOperation: [longPassword], beforeChange: [firstUserIsAdmin] },
   fields: [
     { name: 'name', type: 'text', label: { ru: 'Имя', en: 'Name' } },
     {

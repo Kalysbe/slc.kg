@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseFragment, serialize } from 'parse5';
 import type { DefaultTreeAdapterMap } from 'parse5';
-import { boldBuilderNormalization, normalizeHtml, normalizedHtml, type NormalizeOptions } from '@/test/html';
+import { boldBuilderNormalization, normalizeHtml, normalizedHtml, withoutFileField, type NormalizeOptions } from '@/test/html';
 import type { BbPage } from '@/content/pages';
 import { BbSection } from './BbSection';
 import type { Lang } from '@/content/types';
@@ -51,7 +51,7 @@ function check(e: Entry): Status[] {
   return expected.map((wp, i) => {
     try {
       const actual = normalizedHtml(<BbSection page={page} lang={e.lang as Lang} index={i} />, normalization);
-      const exp = normalizeHtml(clean(wp), normalization);
+      const exp = normalizeHtml(withoutFileField(clean(wp)), normalization);
       if (actual !== exp && process.env.BB_DUMP) {
         const base = path.join(process.env.BB_DUMP, `${e.lang}-${e.name}-${i}`);
         fs.writeFileSync(`${base}-actual.html`, actual.replace(/></g, '>\n<'));

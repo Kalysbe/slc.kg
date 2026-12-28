@@ -10,7 +10,16 @@ import { TYPOGRAPHY, wptexturize } from '../components/bb/engine/formatting.ts';
 export type Translations = Partial<Record<Lang, string>>;
 /** News posts and completed projects ("portfolio" posts) have different headline sections. */
 export type ArticleKind = 'news' | 'project';
-export type HeadContext = { kind?: ArticleKind; translations?: Translations; attachment?: (id: number) => Attachment | undefined };
+export type HeadContext = {
+  kind?: ArticleKind;
+  translations?: Translations;
+  attachment?: (id: number) => Attachment | undefined;
+  /** Site id of a published news post by its CMS id. */
+  article?: (id: number) => number | undefined;
+  /** Address of a published page, article or document by its collection and CMS id. */
+  link?: (collection: string, id: number) => string | undefined;
+  document?: (id: number) => { title: string; url: string; size: number } | undefined;
+};
 type Head = Post['head'];
 type PostData = Omit<Post, 'head'>;
 

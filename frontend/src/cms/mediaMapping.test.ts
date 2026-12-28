@@ -97,11 +97,12 @@ describe('media collection', () => {
   it('limits uploads to raster images and uses content staff permissions', async () => {
     expect(Media.slug).toBe('media');
     expect(Media.admin?.group).toEqual({ ru: 'Контент', en: 'Content' });
-    expect(upload.mimeTypes).toEqual(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+    expect(upload.mimeTypes).toEqual(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']);
     expect(Media.access?.create).toBe(canWrite);
     expect(Media.access?.update).toBe(canWrite);
     expect(Media.access?.delete).toBe(canPublish);
-    expect(await Media.access!.read!({ req: { user: null } as PayloadRequest })).toBe(true);
+    // The site shows images by their address (src/app/bb-media); the list of the library is for staff.
+    expect(await Media.access!.read!({ req: { user: null } as PayloadRequest })).toBe(false);
     expect(Media.fields).toContainEqual(expect.objectContaining({ name: 'alt', type: 'text', required: true }));
     expect(Media.fields).toContainEqual(expect.objectContaining({ name: 'caption', type: 'text' }));
     if (!process.env.CMS_MEDIA_DIR) {

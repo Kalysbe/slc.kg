@@ -2,15 +2,19 @@ import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import LegacyDocument from './LegacyDocument';
+import { switcherLinks } from './langSwitcher';
+import { liveHead, liveHomeLinks } from './liveLinks';
 import { legacyMetadata } from './metadata';
+import { pageDescription } from './metaFallback';
 import type { LegacyScript } from './types';
 import { PageContent } from './PageContent';
+import { ArticleStyles } from '@/components/site/ArticleStyles';
 import { PostText } from '@/components/site/Post';
 import { servedPage, type BbPageFull } from '@/content/pages/load';
 import { sectionsOf } from '@/content/pages';
-import { adjacentPosts, contentImageCount, loadPost, postsOf } from '@/content/posts/load';
+import { adjacentPosts, contentImageCount, loadPost, postsOf, type Post } from '@/content/posts/load';
 import { siteHeader, socialLinks } from '@/content/header';
-import { siteFooter } from '@/content/footer';
+import { pageFooter } from './pageFooter';
 import type { Lang } from '@/content/types';
 import { MainHeader, VerticalHeaderTop } from '@/components/site/Header';
 import { SiteFooter } from '@/components/site/Footer';
@@ -21,6 +25,7 @@ import { cases } from '@/content/cases/load';
 import { POSTS_PER_PAGE, PostListHolder } from '@/components/site/PostList';
 import { listBase, listPosts, loadList } from '@/content/lists/load';
 import { SearchHolder } from '@/components/site/SearchResults';
+import { UnderDevelopment, isUnderDevelopment } from '@/components/site/UnderDevelopment';
 import { SEARCH_BASE } from '@/lib/searchRequest';
 import { searchPage } from './searchPage';
 import notFoundPages from '@/content/notFound.json';
@@ -69,7 +74,8 @@ type ShellProps = {
   children: ReactNode;
 };
 
-function SiteShell({ lang, url, head: h, contentImages, portfolioTiles = false, form = false, autop = false, children }: ShellProps) {
+function SiteShell({ lang, url, head, contentImages, portfolioTiles = false, form = false, autop = false, children }: ShellProps) {
+  const h = liveHead(head);
   const shell = SHELL[lang];
   return (
     <LegacyDocument
@@ -86,8 +92,8 @@ function SiteShell({ lang, url, head: h, contentImages, portfolioTiles = false, 
           <MainHeader content={siteHeader(lang)} social={socialLinks()} currentPath={url} />
         </>
       }
-      footer={<SiteFooter content={siteFooter(lang)} currentPath={url} homeHref={siteHeader(lang).homeHref} imagesBefore={contentImages} autop={autop} />}
-      tail={<BodyTail links={h.langLinks} portfolioTiles={portfolioTiles} />}
+      footer={<SiteFooter content={pageFooter(lang)} currentPath={url} homeHref={siteHeader(lang).homeHref} imagesBefore={contentImages} autop={autop} />}
+      tail={<BodyTail links={switcherLinks(h.langLinks, url)} portfolioTiles={portfolioTiles} />}
     >
       {children}
     </LegacyDocument>
@@ -99,7 +105,8 @@ function SiteShell({ lang, url, head: h, contentImages, portfolioTiles = false, 
 const loadPage = (id: string) => servedPage(Number(id)) ?? notFound();
 
 export async function bbPageMetadata(id: string): Promise<Metadata> {
-  return legacyMetadata(loadPage(id).page.head.meta);
+  const { page } = loadPage(id);
+  return legacyMetadata(liveHead(page.head).meta, pageDescription(page));
 }
 
 export function BbPageLayout({ id, children }: { id: string; children: ReactNode }) {
@@ -121,8 +128,15 @@ export function BbPageLayout({ id, children }: { id: string; children: ReactNode
 
 export function BbPageContent({ id }: { id: string }) {
   const { entry, page } = loadPage(id);
+  if (isUnderDevelopment(page)) {
+    return (
+      <PageContent prefix={liveHead(page.head).contentPrefix}>
+        <UnderDevelopment lang={entry.lang} />
+      </PageContent>
+    );
+  }
   return (
-    <PageContent prefix={page.head.contentPrefix}>
+    <PageContent prefix={liveHead(page.head).contentPrefix}>
       {page.text !== undefined && <PostText content={page.text} lang={entry.lang} />}
       {sectionsOf(page).map((_, i) => (
         <BbSection key={i} page={page} lang={entry.lang} index={i} />
@@ -139,22 +153,25 @@ export async function postMetadata(id: string): Promise<Metadata> {
   return legacyMetadata(loadServedPost(id).head.meta);
 }
 
-export function PostLayout({ id, children }: { id: string; children: ReactNode }) {
-  const post = loadServedPost(id);
+export const PostLayout = ({ id, children }: { id: string; children: ReactNode }) => <PostShell post={loadServedPost(id)}>{children}</PostShell>;
+
+export function PostShell({ post, children }: { post: Post; children: ReactNode }) {
   return (
     <SiteShell lang={post.lang} url={post.url} head={post.head} contentImages={contentImageCount(post)} autop>
+      <ArticleStyles />
       {children}
     </SiteShell>
   );
 }
 
 /** The theme's content wrapper around a post: headline, then article, previous/next and sidebar. */
-export function PostContentArea({ id }: { id: string }) {
-  const post = loadServedPost(id);
+export const PostContentArea = ({ id }: { id: string }) => <PostArea post={loadServedPost(id)} />;
+
+export function PostArea({ post }: { post: Post }) {
   const { prev, next } = adjacentPosts(post);
   return (
     <div className="btContentWrap btClear">
-      {html(post.head.contentPrefix ?? '\n\t\t\t\t')}
+      {html(liveHead(post.head).contentPrefix ?? '\n\t\t\t\t')}
       <div className="btContentHolder">
         <PostHolder post={post} prev={prev} next={next} posts={postsOf(post.lang)} />
       </div>
@@ -191,7 +208,7 @@ export function ListContentArea({ id }: { id: string }) {
   const e = loadServedList(id);
   return (
     <div className="btContentWrap btClear">
-      {html(e.head.contentPrefix ?? '\n\t\t\t\t')}
+      {html(liveHead(e.head).contentPrefix ?? '\n\t\t\t\t')}
       <div className="btContentHolder">
         <PostListHolder
           posts={listPage(e).posts}
@@ -215,21 +232,24 @@ export async function caseMetadata(id: string): Promise<Metadata> {
   return legacyMetadata(loadServedCase(id).head.meta);
 }
 
-export function CaseLayout({ id, children }: { id: string; children: ReactNode }) {
-  const project = loadServedCase(id);
+export const CaseLayout = ({ id, children }: { id: string; children: ReactNode }) => <CaseShell project={loadServedCase(id)}>{children}</CaseShell>;
+
+export function CaseShell({ project, children }: { project: Post; children: ReactNode }) {
   return (
     <SiteShell lang={project.lang} url={project.url} head={project.head} contentImages={contentImageCount(project)} autop>
+      <ArticleStyles />
       {children}
     </SiteShell>
   );
 }
 
-export function CaseContentArea({ id }: { id: string }) {
-  const project = loadServedCase(id);
+export const CaseContentArea = ({ id }: { id: string }) => <CaseArea project={loadServedCase(id)} />;
+
+export function CaseArea({ project }: { project: Post }) {
   const { prev, next } = cases.adjacent(project);
   return (
     <div className="btContentWrap btClear">
-      {html(project.head.contentPrefix ?? '\n\t\t\t\t')}
+      {html(liveHead(project.head).contentPrefix ?? '\n\t\t\t\t')}
       <div className="btContentHolder">
         <CaseHolder project={project} prev={prev} next={next} />
       </div>
@@ -270,7 +290,7 @@ export function SearchContentArea({ params }: { params: SearchParams }) {
   const s = loadSearch(params);
   return (
     <div className="btContentWrap btClear">
-      {html(s.head.contentPrefix ?? '\n\t\t\t\t')}
+      {html(liveHead(s.head).contentPrefix ?? '\n\t\t\t\t')}
       <div className="btContentHolder">
         <SearchHolder results={s.results} query={s.query} page={s.page} lang={s.lang} nothing={s.nothing} allPosts={postsOf(s.lang)} />
       </div>
@@ -293,7 +313,7 @@ export function NotFoundLayout({ lang, children }: { lang: string; children: Rea
   const page = loadNotFound(lang);
   return (
     <SiteShell lang={lang as Lang} url="" head={{ ...page.head, contentPrefix: null }} contentImages={0} autop>
-      {html(page.contentArea)}
+      {html(liveHomeLinks(page.contentArea))}
       {children}
     </SiteShell>
   );

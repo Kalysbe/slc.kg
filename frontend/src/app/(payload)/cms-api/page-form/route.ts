@@ -45,11 +45,16 @@ export async function GET(request: Request) {
   const site = Object.entries(readBundled<Record<string, Attachment>>('media.json'))
     .filter(([id]) => Number(id) < MEDIA_ID_BASE)
     .map(([id, a]) => formImage(Number(id), a, false));
-  const images = [...library, ...site];
+  // Pictures brought over from WordPress are in both lists.
+  const moved = (docs as { wordpress?: unknown }[]).map((d) => d.wordpress as { ids?: number[]; files?: string[] } | null);
+  const ids = new Set(moved.flatMap((m) => m?.ids ?? []).map(String));
+  const files = new Set(moved.flatMap((m) => m?.files ?? []).map((f) => UPLOADS + f));
+  const mark = (list: FormImage[]) => list.map((i) => (ids.has(i.id ?? '') || files.has(i.url) ? { ...i, copy: true } : i));
+  const images = [...library, ...mark(site)];
   // The Kyrgyz home page's address is that of the site.
   const url = entry && (entry.name === 'home' && entry.lang === 'ky' ? '/' : entry.url);
   const body: PageForm = {
-    images: [...images, ...headerPhotos(entries, new Set(images.map((i) => i.url)))],
+    images: [...images, ...mark(headerPhotos(entries, new Set(images.map((i) => i.url))))],
     header: entry ? headerPhoto(bundledPage(entry)) : null,
     view: url && servedPath(url) ? url : null,
   };

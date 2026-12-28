@@ -2,7 +2,7 @@
 // snapshot by src/components/site/Case.test.tsx.
 import { pathIndex, readContent } from '../store';
 
-type Entry = { wpId: number; url: string; fixture: boolean };
+type Entry = { wpId: number; url: string; date: string; fixture: boolean };
 
 export const servedCases = (): Entry[] => readContent<Entry[]>('cases/manifest.json');
 

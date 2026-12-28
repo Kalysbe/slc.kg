@@ -3,6 +3,9 @@
 import { useEffect } from 'react';
 import type { LegacyScript } from './types';
 
+/** The map of Kyrgyzstan: WordPress loads its script on every page, and without a map on the page it fails. */
+const MAP_SCRIPT = '/kyrgyzstan-map-plugin/assets/js/map.js';
+
 /**
  * Runs the legacy theme/plugin scripts (jQuery, sliders, menu, map, …) in their original order,
  * but only AFTER React has hydrated the page. If they ran during HTML parsing (as in WordPress),
@@ -41,7 +44,8 @@ export default function LegacyScripts({ scripts }: { scripts: LegacyScript[] }) 
       });
 
     (async () => {
-      for (const s of scripts) await load(s);
+      const hasMap = document.getElementById('map') !== null;
+      for (const s of scripts) if (hasMap || !s.src?.includes(MAP_SCRIPT)) await load(s);
       bindInlineHandlers();
       // Replay the browser's page lifecycle in its real order:
       // readystatechange(interactive) -> DOMContentLoaded -> jQuery ready callbacks -> readystatechange(complete) -> load

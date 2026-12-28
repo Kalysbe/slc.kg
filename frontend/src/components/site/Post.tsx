@@ -3,12 +3,14 @@
  * views/prev_next.php, sidebar.php with the search, archives and tag cloud widgets).
  * Whitespace between elements is WordPress' own (the theme uses inline-block layouts).
  */
-import type { CSSProperties } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import type { Lang } from '@/content/types';
 import type { Post } from '@/content/posts/load';
 import { html } from '@/components/bb/engine/html';
 import { TYPOGRAPHY, wpautop, wptexturize } from '@/components/bb/engine/formatting';
 import { attachment, imageSrc } from '@/components/bb/engine/media';
+import { splitBlocks } from '@/cms/blockMarks';
+import { PostBlock } from './PostBlocks';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://slc.kg';
 
@@ -83,8 +85,13 @@ export function PostMedia({ images }: { images: number[] }) {
   );
 }
 
-/** the_content: wptexturize, wpautop. */
-export const PostText = ({ content, lang }: { content: string; lang: Lang }) => html(addImageDecoding(wpautop(wptexturize(content, TYPOGRAPHY[lang]))));
+/** the_content: wptexturize, wpautop; then the blocks of the visual editor at their marks. */
+export function PostText({ content, lang }: { content: string; lang: Lang }) {
+  const text = addImageDecoding(wpautop(wptexturize(content, TYPOGRAPHY[lang])));
+  const parts = splitBlocks(text);
+  if (parts.length === 1) return html(text);
+  return <>{parts.map((part, i) => (typeof part === 'string' ? <Fragment key={i}>{html(part)}</Fragment> : <PostBlock key={i} data={part} lang={lang} />))}</>;
+}
 
 /** Post text wrapped by Bold Builder (posts are not built with it). */
 export function PostContent({ content, lang }: { content: string; lang: Lang }) {

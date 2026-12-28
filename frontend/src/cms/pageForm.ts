@@ -7,6 +7,8 @@ export type FormImage = {
   title: string;
   /** From the media library of the admin panel; the others came with the old site. */
   own: boolean;
+  /** The library has the same picture: shown where it is used, not offered twice. */
+  copy?: boolean;
 };
 
 export type PageForm = {

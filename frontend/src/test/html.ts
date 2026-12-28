@@ -46,6 +46,23 @@ export function normalizeHtml(html: string, opts: NormalizeOptions = {}): string
 }
 
 /**
+ * A WordPress snapshot of the application form without what the site dropped on purpose: the file field and
+ * the list of documents (see src/content/applicationForms.ts), each with the white space after it.
+ */
+export function withoutFileField(html: string): string {
+  if (!html.includes('multilinefile')) return html;
+  const frag = parseFragment(html);
+  const dropped = (n: Node) => 'attrs' in n && n.attrs.some((a) => a.name === 'class' && ['cf7-row file-row', 'docs-section'].includes(a.value));
+  const walk = (n: Node) => {
+    if (!('childNodes' in n)) return;
+    n.childNodes = n.childNodes.filter((c, i, all) => !dropped(c) && !(c.nodeName === '#text' && i > 0 && dropped(all[i - 1])));
+    n.childNodes.forEach(walk);
+  };
+  walk(frag);
+  return serialize(frag);
+}
+
+/**
  * Normalisation for Bold Builder markup: ignores what the plugin emits only for its editor
  * and what has no effect on the page (see src/components/bb/BoldBuilder.tsx for why each is safe):
  * - data-bt-override-class, data-templates-time, the editor toggler element;

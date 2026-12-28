@@ -8,7 +8,10 @@ import type { ListEntry } from '../content/lists/load.ts';
 import type { BbPageFull } from '../content/pages/load.ts';
 import type { PageEntry } from '../content/pages/served.ts';
 import type { Post, PostEntry } from '../content/posts/load.ts';
+import type { KmapData } from '../lib/kmap.ts';
+import { references, type DocumentDoc } from './articleContext.ts';
 import { cmsContentDir, readBundled } from '../content/store.ts';
+import { toKmap, type MapDoc } from './mapMapping.ts';
 import { MEDIA_ID_BASE, mediaToAttachment, siteMediaId, type MediaDoc } from './mediaMapping.ts';
 import { withNewLists } from './newsLists.ts';
 import { docToPost, manifestOf, siteId, translationsByGroup, type ArticleKind, type NewsDoc } from './newsMapping.ts';
@@ -27,6 +30,10 @@ export type SiteDocs = {
   /** Menu, contacts and social links, one document per language. */
   site: SiteDoc[];
   media: MediaDoc[];
+  documents: DocumentDoc[];
+  /** Figures of the map, and the date of their report (ISO). */
+  map: MapDoc[];
+  mapDate: string | null;
   /** Whether the WordPress news/projects have been imported: from then on the CMS decides which exist. */
   imported: { news: boolean; projects: boolean };
 };
@@ -39,10 +46,11 @@ export function siteFiles(docs: SiteDocs): SiteFiles {
   for (const doc of docs.media) media[siteMediaId(doc)] = mediaToAttachment(doc);
   files.set('media.json', media);
 
+  const refs = references(docs, siteId);
   const articles = (dir: 'posts' | 'cases', kind: ArticleKind, published: NewsDoc[], imported: boolean): Post[] => {
     const bundled = readBundled<PostEntry[]>(`${dir}/manifest.json`);
     const translations = translationsByGroup(published);
-    const posts = published.map((doc) => docToPost(doc, { kind, translations: translations.get(doc.translationGroup ?? ''), attachment: (id) => media[id] }));
+    const posts = published.map((doc) => docToPost(doc, { kind, translations: translations.get(doc.translationGroup ?? ''), attachment: (id) => media[id], ...refs }));
     if (!imported) {
       const own = new Set(published.map(siteId));
       for (const e of bundled) if (e.fixture && !own.has(e.wpId)) posts.push(readBundled<Post>(`${dir}/${e.lang}/${e.wpId}.json`));
@@ -74,6 +82,7 @@ export function siteFiles(docs: SiteDocs): SiteFiles {
   }
   files.set('pages/info.json', [...info.values()]);
   if (docs.suppliers.length) files.set('suppliers.json', { ...readBundled<Record<string, unknown>>('suppliers.json'), ...toSupplierTables(docs.suppliers) });
+  if (docs.map.length) files.set('kmap.json', toKmap(docs.map, docs.mapDate, readBundled<KmapData>('kmap.json')));
   if (docs.site.length) {
     const bundled: SiteBundle = { ...readBundled<Omit<SiteBundle, 'footer'>>('header.json'), footer: readBundled('footer.json') };
     for (const [file, value] of Object.entries(applySiteDocs(bundled, docs.site))) files.set(file, value);
@@ -85,7 +94,7 @@ export function siteFiles(docs: SiteDocs): SiteFiles {
 export async function readSite(payload: Payload, req?: PayloadRequest): Promise<SiteDocs> {
   // One at a time: with `req` they share one database connection.
   const all = async (collection: string, where?: object) =>
-    (await payload.find({ collection: collection as CollectionSlug, ...(where && { where: where as never }), pagination: false, depth: 0, overrideAccess: true, req })).docs as unknown[];
+    (await payload.find({ collection: collection as CollectionSlug, ...(where && { where: where as never }), sort: '-createdAt', pagination: false, depth: 0, overrideAccess: true, req })).docs as unknown[];
   const imported = async (collection: string) =>
     (await payload.count({ collection: collection as CollectionSlug, where: { wpId: { exists: true } }, overrideAccess: true, req })).totalDocs > 0;
   const published = { _status: { equals: 'published' } };
@@ -96,6 +105,9 @@ export async function readSite(payload: Payload, req?: PayloadRequest): Promise<
     suppliers: (await all('supplier-tables')) as SupplierDoc[],
     site: (await all('site-settings')) as SiteDoc[],
     media: (await all('media')) as MediaDoc[],
+    documents: (await all('documents')) as DocumentDoc[],
+    map: (await all('map-figures')) as MapDoc[],
+    mapDate: (await payload.findGlobal({ slug: 'map-report', depth: 0, overrideAccess: true, req })).date ?? null,
     imported: { news: await imported('news'), projects: await imported('projects') },
   };
 }

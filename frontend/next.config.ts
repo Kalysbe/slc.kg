@@ -15,6 +15,27 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: { '/*': ['./cms-content/**', './cms-media/**', './cms-private/**', './uploads/**', './.env*'] },
   // The proxy buffers request bodies; past its default 10 MB, uploads to the media library would be cut off.
   experimental: { proxyClientMaxBodySize: '25mb' },
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+      {
+        // Not on uploaded files: this would replace the stricter policy src/app/bb-media gives SVG images.
+        source: '/((?!wp-content/uploads/|bb-media/).*)',
+        // Scripts are not restricted: the theme's inline ones could not run.
+        headers: [{ key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'" }],
+      },
+      { source: '/cms-api/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
+    ];
+  },
   async rewrites() {
     return {
       beforeFiles: [],

@@ -15,7 +15,7 @@ import type { Translations } from './postHead';
 import { siteFiles, writeRelease, type SiteDocs } from './publish';
 import { isEmptyRichText, mediaIdsOf, richTextToHtml } from './richText';
 
-const none: SiteDocs = { news: [], projects: [], pages: [], suppliers: [], site: [], media: [], imported: { news: false, projects: false } };
+const none: SiteDocs = { news: [], projects: [], pages: [], suppliers: [], site: [], media: [], documents: [], map: [], mapDate: null, imported: { news: false, projects: false } };
 const text = (t: string, format = 0) => ({ type: 'text', text: t, format, version: 1 });
 const body = (...children: unknown[]) => ({ root: { type: 'root', children } });
 const image: MediaDoc = {
@@ -23,7 +23,7 @@ const image: MediaDoc = {
   sizes: { large: { filename: 'e-1280x640.png', width: 1280, height: 640 } },
 };
 const fresh: NewsDoc = {
-  id: 7, title: 'Новая техника', lang: 'ru', date: '2026-12-22T05:00:00.000Z', url: '/ru/2026/12/22/novaya-tehnika/', format: 'visual',
+  id: 7, title: 'Новая техника', lang: 'ru', date: '2026-12-22T05:00:00.000Z', url: '/ru/2026/12/22/novaya-tehnika/',
   body: body({ type: 'paragraph', children: [text('Первый абзац', 1)] }, { type: 'upload', relationTo: 'media', value: 3, fields: {} }),
   content: 'старый HTML', cover: 3, _status: 'published',
 };

@@ -73,9 +73,12 @@ export interface Config {
     projects: Project;
     pages: Page;
     'supplier-tables': SupplierTable;
+    'map-figures': MapFigure;
     'site-settings': SiteSetting;
     media: Media;
+    documents: Document;
     users: User;
+    visits: Visit;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -89,9 +92,12 @@ export interface Config {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     'supplier-tables': SupplierTablesSelect<false> | SupplierTablesSelect<true>;
+    'map-figures': MapFiguresSelect<false> | MapFiguresSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    documents: DocumentsSelect<false> | DocumentsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    visits: VisitsSelect<false> | VisitsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -101,8 +107,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'map-report': MapReport;
+  };
+  globalsSelect: {
+    'map-report': MapReportSelect<false> | MapReportSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -141,7 +151,7 @@ export interface Application {
   director: string;
   phone: string;
   lang: 'ru' | 'ky' | 'en';
-  files: (number | ApplicationFile)[];
+  files?: (number | ApplicationFile)[] | null;
   status: 'new' | 'in progress' | 'done' | 'rejected';
   note?: string | null;
   mailStatus: 'sent' | 'failed' | 'off';
@@ -182,10 +192,6 @@ export interface News {
    * Leave empty to build it from the date and title. Keep it for imported posts
    */
   url?: string | null;
-  /**
-   * Only the chosen one is shown on the site; the other is kept
-   */
-  format?: ('visual' | 'html') | null;
   body?: {
     root: {
       type: string;
@@ -201,9 +207,6 @@ export interface News {
     };
     [k: string]: unknown;
   } | null;
-  /**
-   * Separate paragraphs with a blank line, as in WordPress
-   */
   content?: string | null;
   /**
    * Headline background and the picture in lists
@@ -252,15 +255,27 @@ export interface News {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * JPEG, PNG, WebP or GIF. Recommended file size: up to 10 MB.
+ * JPEG, PNG, WebP, AVIF or GIF. Recommended file size: up to 10 MB.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
+  /**
+   * A short description, for searching and for screen readers
+   */
   alt: string;
   caption?: string | null;
+  wordpress?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -412,10 +427,6 @@ export interface Project {
    * Leave empty to build it from the date and title. Keep it for imported posts
    */
   url?: string | null;
-  /**
-   * Only the chosen one is shown on the site; the other is kept
-   */
-  format?: ('visual' | 'html') | null;
   body?: {
     root: {
       type: string;
@@ -431,9 +442,6 @@ export interface Project {
     };
     [k: string]: unknown;
   } | null;
-  /**
-   * Separate paragraphs with a blank line, as in WordPress
-   */
   content?: string | null;
   /**
    * Headline background and the picture in lists
@@ -488,14 +496,10 @@ export interface Project {
 export interface Page {
   id: number;
   title: string;
-  lang: 'ky' | 'ru' | 'en';
-  url: string;
-  name: string;
-  seoTitle?: string | null;
-  seoDescription?: string | null;
+  headerImage?: string | null;
   text?: string | null;
   /**
-   * Edit texts and links, keeping the HTML layout.
+   * Click a line to edit its text, link or image. The layout of the blocks stays.
    */
   texts?:
     | {
@@ -506,6 +510,11 @@ export interface Page {
         id?: string | null;
       }[]
     | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  lang: 'ky' | 'ru' | 'en';
+  url: string;
+  name: string;
   wpId: number;
   updatedAt: string;
   createdAt: string;
@@ -534,6 +543,98 @@ export interface SupplierTable {
         id?: string | null;
       }[]
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Figures of the map on the home page. Change them per place: the site adds them up by district, region and country. A save is on the site at once.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "map-figures".
+ */
+export interface MapFigure {
+  id: number;
+  title: string;
+  agriculture_equipment_quantity: number;
+  agriculture_leasing_amount: number;
+  processing_equipment_quantity: number;
+  processing_leasing_amount: number;
+  transport_equipment_quantity: number;
+  transport_leasing_amount: number;
+  construction_equipment_quantity: number;
+  construction_leasing_amount: number;
+  industry_equipment_quantity: number;
+  industry_leasing_amount: number;
+  energy_equipment_quantity: number;
+  energy_leasing_amount: number;
+  education_equipment_quantity: number;
+  education_leasing_amount: number;
+  healthcare_equipment_quantity: number;
+  healthcare_leasing_amount: number;
+  region: '79' | '81' | '181' | '189' | '198' | '203' | '212' | '218';
+  /**
+   * Choose the region first. Bishkek has none
+   */
+  districts?:
+    | (
+        | '82'
+        | '175'
+        | '176'
+        | '178'
+        | '179'
+        | '180'
+        | '182'
+        | '183'
+        | '184'
+        | '185'
+        | '186'
+        | '187'
+        | '188'
+        | '190'
+        | '191'
+        | '192'
+        | '193'
+        | '194'
+        | '195'
+        | '196'
+        | '197'
+        | '199'
+        | '200'
+        | '201'
+        | '202'
+        | '204'
+        | '205'
+        | '206'
+        | '207'
+        | '208'
+        | '209'
+        | '210'
+        | '211'
+        | '213'
+        | '214'
+        | '215'
+        | '216'
+        | '217'
+        | '219'
+        | '220'
+        | '221'
+        | '222'
+        | '223'
+      )[]
+    | null;
+  /**
+   * SOATE code, one per place
+   */
+  code: string;
+  /**
+   * Added up when saved
+   */
+  totalEquipment?: number | null;
+  /**
+   * Added up when saved
+   */
+  totalAmount?: number | null;
+  wpId?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -583,6 +684,37 @@ export interface SiteSetting {
   createdAt: string;
 }
 /**
+ * PDF, Word (.docx) and Excel (.xlsx) for visitors, up to 20 MB. Insert it into news with "+" → "Documents"; in pages, link to its address. Anyone with the address can open it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents".
+ */
+export interface Document {
+  id: number;
+  /**
+   * For finding the document in the list
+   */
+  title: string;
+  wordpress?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -609,6 +741,21 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "visits".
+ */
+export interface Visit {
+  id: number;
+  at: string;
+  day: string;
+  kind: 'view' | 'file' | 'missing';
+  path: string;
+  lang: 'ky' | 'ru' | 'en';
+  source?: string | null;
+  device: 'phone' | 'tablet' | 'desktop';
+  visitor: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -659,6 +806,10 @@ export interface PayloadLockedDocument {
         value: number | SupplierTable;
       } | null)
     | ({
+        relationTo: 'map-figures';
+        value: number | MapFigure;
+      } | null)
+    | ({
         relationTo: 'site-settings';
         value: number | SiteSetting;
       } | null)
@@ -667,8 +818,16 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'documents';
+        value: number | Document;
+      } | null)
+    | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'visits';
+        value: number | Visit;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -754,7 +913,6 @@ export interface NewsSelect<T extends boolean = true> {
   date?: T;
   translationGroup?: T;
   url?: T;
-  format?: T;
   body?: T;
   content?: T;
   cover?: T;
@@ -780,7 +938,6 @@ export interface ProjectsSelect<T extends boolean = true> {
   date?: T;
   translationGroup?: T;
   url?: T;
-  format?: T;
   body?: T;
   content?: T;
   cover?: T;
@@ -802,11 +959,7 @@ export interface ProjectsSelect<T extends boolean = true> {
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
-  lang?: T;
-  url?: T;
-  name?: T;
-  seoTitle?: T;
-  seoDescription?: T;
+  headerImage?: T;
   text?: T;
   texts?:
     | T
@@ -817,6 +970,11 @@ export interface PagesSelect<T extends boolean = true> {
         value?: T;
         id?: T;
       };
+  seoTitle?: T;
+  seoDescription?: T;
+  lang?: T;
+  url?: T;
+  name?: T;
   wpId?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -846,6 +1004,37 @@ export interface SupplierTablesSelect<T extends boolean = true> {
         link?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "map-figures_select".
+ */
+export interface MapFiguresSelect<T extends boolean = true> {
+  title?: T;
+  agriculture_equipment_quantity?: T;
+  agriculture_leasing_amount?: T;
+  processing_equipment_quantity?: T;
+  processing_leasing_amount?: T;
+  transport_equipment_quantity?: T;
+  transport_leasing_amount?: T;
+  construction_equipment_quantity?: T;
+  construction_leasing_amount?: T;
+  industry_equipment_quantity?: T;
+  industry_leasing_amount?: T;
+  energy_equipment_quantity?: T;
+  energy_leasing_amount?: T;
+  education_equipment_quantity?: T;
+  education_leasing_amount?: T;
+  healthcare_equipment_quantity?: T;
+  healthcare_leasing_amount?: T;
+  region?: T;
+  districts?: T;
+  code?: T;
+  totalEquipment?: T;
+  totalAmount?: T;
+  wpId?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -897,6 +1086,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
+  wordpress?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1065,6 +1255,23 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents_select".
+ */
+export interface DocumentsSelect<T extends boolean = true> {
+  title?: T;
+  wordpress?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
@@ -1087,6 +1294,20 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "visits_select".
+ */
+export interface VisitsSelect<T extends boolean = true> {
+  at?: T;
+  day?: T;
+  kind?: T;
+  path?: T;
+  lang?: T;
+  source?: T;
+  device?: T;
+  visitor?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1127,6 +1348,28 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * The date under the map on the home page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "map-report".
+ */
+export interface MapReport {
+  id: number;
+  date: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "map-report_select".
+ */
+export interface MapReportSelect<T extends boolean = true> {
+  date?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
