@@ -8,6 +8,8 @@ list() {
   done
   printf '%s\n' "$B/" "$B/ru/home/" "$B/en/home-english/"
 }
+# A page counts as fresh for 5 minutes after the image was built.
+echo 'waiting 5 minutes'; sleep 300
 for i in 1 2; do
   list | sort -u | xargs -P 6 -n 1 curl -s -o /dev/null -w '%{http_code}\n' | sort | uniq -c
   sleep 5
