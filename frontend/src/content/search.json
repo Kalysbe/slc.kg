@@ -1,0 +1,176 @@
+{
+ "ky": {
+  "head": {
+   "contentPrefix": "\n\t\t<section class=\"bt_bb_section gutter bt_bb_vertical_align_top btPageHeadline bt_bb_background_image bt_bb_background_overlay_light_solid bt_bb_parallax btLightSkin \" style=\"background-image:url(/wp-content/uploads/2025/10/20251005_1612_-tylish-esk-ewspaper_simple_compose_01k6t7ymj2f9et3vss322n5f91-1.jpg)\" data-parallax=\"0.8\" data-parallax-offset=\"-300\"><div class=\"bt_bb_port port\"><div class=\"bt_bb_cell\"><div class=\"bt_bb_cell_inner\"><div class = \"bt_bb_row\"><div class=\"bt_bb_column\"><div class=\"bt_bb_column_content\"><header class=\"bt_bb_headline bt_bb_dash_top bt_bb_superheadline bt_bb_superheadline_outside bt_bb_size_large\" data-bt-override-class=\"{}\"><div class=\"bt_bb_headline_superheadline_outside\"><span class=\"bt_bb_headline_superheadline\"><span class=\"btBreadCrumbs\"><span><a href=\"/\">Башкы бет</a></span><span>Search</span></span></span></div><h1 class=\"bt_bb_headline_tag\"><span class=\"bt_bb_headline_content\"><span>{{QUERY}}</span></span></h1></header></div><!-- /rowItemContent --></div><!-- /rowItem --></div><!-- /boldRow --></div><!-- boldCellInner --></div><!-- boldCell --></div><!-- port --></section>\t\t",
+   "meta": {
+    "title": "Вы искали {{QUERY}} - ОАО ГЛК",
+    "description": "",
+    "robots": "noindex, follow",
+    "canonical": "",
+    "alternates": {
+     "kir": "/?s={{QUERY}}",
+     "en": "/en/?s={{QUERY}}",
+     "ru": "/ru/?s={{QUERY}}"
+    },
+    "openGraph": {
+     "locale": "en_US",
+     "locale:alternate": "ru_RU",
+     "type": "article",
+     "title": "Вы искали {{QUERY}} - ОАО ГЛК",
+     "url": "https://slc.kg/search/{{QUERY}}/",
+     "site_name": "ОАО ГЛК"
+    },
+    "twitter": {
+     "card": "summary_large_image",
+     "title": "Вы искали {{QUERY}} - ОАО ГЛК"
+    }
+   },
+   "jsonLd": [
+    "{\n\t    \"@context\": \"https://schema.org\",\n\t    \"@graph\": [\n\t        {\n\t            \"@type\": [\n\t                \"CollectionPage\",\n\t                \"SearchResultsPage\"\n\t            ],\n\t            \"@id\": \"https://slc.kg/?s={{QUERY}}\",\n\t            \"url\": \"https://slc.kg/?s={{QUERY}}\",\n\t            \"name\": \"Вы искали {{QUERY}} - ОАО ГЛК\",\n\t            \"isPartOf\": {\n\t                \"@id\": \"https://slc.kg/#website\"\n\t            },\n\t            \"breadcrumb\": {\n\t                \"@id\": \"#breadcrumb\"\n\t            },\n\t            \"inLanguage\": \"ky-KG\"\n\t        },\n\t        {\n\t            \"@type\": \"BreadcrumbList\",\n\t            \"@id\": \"#breadcrumb\",\n\t            \"itemListElement\": [\n\t                {\n\t                    \"@type\": \"ListItem\",\n\t                    \"position\": 1,\n\t                    \"name\": \"Главная страница\",\n\t                    \"item\": \"https://slc.kg/\"\n\t                },\n\t                {\n\t                    \"@type\": \"ListItem\",\n\t                    \"position\": 2,\n\t                    \"name\": \"Вы искали {{QUERY}}\"\n\t                }\n\t            ]\n\t        },\n\t        {\n\t            \"@type\": \"WebSite\",\n\t            \"@id\": \"https://slc.kg/#website\",\n\t            \"url\": \"https://slc.kg/\",\n\t            \"name\": \"ОАО ГЛК\",\n\t            \"description\": \"Государственная лизинговая компания\",\n\t            \"publisher\": {\n\t                \"@id\": \"https://slc.kg/#organization\"\n\t            },\n\t            \"potentialAction\": [\n\t                {\n\t                    \"@type\": \"SearchAction\",\n\t                    \"target\": {\n\t                        \"@type\": \"EntryPoint\",\n\t                        \"urlTemplate\": \"https://slc.kg/?s={search_term_string}\"\n\t                    },\n\t                    \"query-input\": {\n\t                        \"@type\": \"PropertyValueSpecification\",\n\t                        \"valueRequired\": true,\n\t                        \"valueName\": \"search_term_string\"\n\t                    }\n\t                }\n\t            ],\n\t            \"inLanguage\": \"ky-KG\"\n\t        },\n\t        {\n\t            \"@type\": \"Organization\",\n\t            \"@id\": \"https://slc.kg/#organization\",\n\t            \"name\": \"ОАО ГЛК\",\n\t            \"url\": \"https://slc.kg/\",\n\t            \"logo\": {\n\t                \"@type\": \"ImageObject\",\n\t                \"inLanguage\": \"ky-KG\",\n\t                \"@id\": \"https://slc.kg/#/schema/logo/image/\",\n\t                \"url\": \"https://glk.quantex.kg/wp-content/uploads/2025/08/ru-dark.png\",\n\t                \"contentUrl\": \"https://glk.quantex.kg/wp-content/uploads/2025/08/ru-dark.png\",\n\t                \"width\": 1634,\n\t                \"height\": 418,\n\t                \"caption\": \"ОАО ГЛК\"\n\t            },\n\t            \"image\": {\n\t                \"@id\": \"https://slc.kg/#/schema/logo/image/\"\n\t            }\n\t        }\n\t    ]\n\t}"
+   ],
+   "htmlAttrs": {
+    "lang": "kir",
+    "data-bt-theme": "Avantage 2.5.7"
+   },
+   "bodyClass": "search search-no-results wp-theme-avantage bt_bb_plugin_active bt_bb_fe_preview_toggle btHeadingStyle_default btHasAltLogo btMenuVerticalLeftEnabled btStickyEnabled btHideMenu btLightSkin btBelowMenu noBodyPreloader btHardRoundedButtons btAccentLightHeader btWithSidebar btSidebarRight btShopSaleTagDesignRound elementor-default elementor-kit-6023",
+   "pageWrapAttrs": {
+    "className": "btPageWrap",
+    "id": "top"
+   },
+   "langLinks": [
+    {
+     "hreflang": "ky",
+     "href": "/?s={{QUERY}}",
+     "current": true
+    },
+    {
+     "hreflang": "en",
+     "href": "/en/?s={{QUERY}}",
+     "current": false
+    },
+    {
+     "hreflang": "ru",
+     "href": "/ru/?s={{QUERY}}",
+     "current": false
+    }
+   ]
+  },
+  "nothing": "\n\t\t\t\t\t<section class=\"btNoSearchResults bt_bb_section gutter\">\r\n\t\t\t<div class=\"bt_bb_port\">\r\n\t\t\t\t<div class=\"bt_bb_cell\">\r\n\t\t\t\t\t<div class=\"bt_bb_cell_inner\">\r\n\t\t\t\t\t\t<div class=\"bt_bb_row\">\r\n\t\t\t\t\t\t\t<div class=\"bt_bb_column col-md-12 col-ms-12 bt_bb_align_left bt_bb_vertical_align_top bt_bb_animation_fade_in animate bt_bb_padding_normal animated\" data-width=\"12\">\r\n\t\t\t\t\t\t\t\t<div class=\"bt_bb_column_content\">\r\n\t\t\t\t\t\t\t\t\t<header class=\"bt_bb_headline bt_bb_size_large\" data-bt-override-class=\"{}\"><h2 class=\"bt_bb_headline_tag\"><span class=\"bt_bb_headline_content\"><span>We are sorry, there are no results for: <span class=\"bt_bb_search_keyword\">{{QUERY}}</span></span></span></h2></header>\t\t\t\t\t\t\t\t\t<div class=\"bt_bb_separator bt_bb_bottom_spacing_normal bt_bb_border_style_none\"></div>\r\n\t\t\t\t\t\t\t\t\t<form role=\"search\" method=\"get\" id=\"searchform\" class=\"searchform\" action=\"/\">\r\n\t\t\t\t\t\t\t\t\t\t<input type=\"search\" value=\"{{QUERY}}\" placeholder=\"Enter search term\" name=\"s\" id=\"s\" >\r\n\t\t\t\t\t\t\t\t\t\t<input type=\"submit\" value=\"Search\">\r\n\t\t\t\t\t\t\t\t\t</form>\r\n\t\t\t\t\t\t\t\t\t<div class=\"bt_bb_separator bt_bb_top_spacing_normal bt_bb_bottom_spacing_normal bt_bb_border_style_solid\"></div>\r\n\t\t\t\t\t\t\t\t\t<div class=\"bt_bb_button bt_bb_color_scheme_6 bt_bb_style_outline bt_bb_size_normal\" style=\"; --primary-color:#ffffff; --secondary-color:#ca9e67;\" data-bt-override-class=\"{}\"><a href=\"/\" target=\"_self\" class=\"bt_bb_link\" title=\"Back to Homepage\"><span class=\"bt_bb_button_text\" >Back to Homepage</span></a></div>\t\t\t\t\t\t\t\t</div>\r\n\t\t\t\t\t\t\t</div>\r\n\t\t\t\t\t\t</div>\r\n\t\t\t\t\t</div>\r\n\t\t\t\t</div>\r\n\t\t\t</div>\r\n\t\t</section>\r\n\t\t\t"
+ },
+ "ru": {
+  "head": {
+   "contentPrefix": "\n\t\t<section class=\"bt_bb_section gutter bt_bb_vertical_align_top btPageHeadline bt_bb_background_image bt_bb_background_overlay_light_solid bt_bb_parallax btLightSkin \" style=\"background-image:url(/wp-content/uploads/2025/10/20251005_1612_-tylish-esk-ewspaper_simple_compose_01k6t7ymj2f9et3vss322n5f91.jpg)\" data-parallax=\"0.8\" data-parallax-offset=\"-300\"><div class=\"bt_bb_port port\"><div class=\"bt_bb_cell\"><div class=\"bt_bb_cell_inner\"><div class = \"bt_bb_row\"><div class=\"bt_bb_column\"><div class=\"bt_bb_column_content\"><header class=\"bt_bb_headline bt_bb_dash_top bt_bb_superheadline bt_bb_superheadline_outside bt_bb_size_large\" data-bt-override-class=\"{}\"><div class=\"bt_bb_headline_superheadline_outside\"><span class=\"bt_bb_headline_superheadline\"><span class=\"btBreadCrumbs\"><span><a href=\"/ru/home/\">Главная</a></span><span>Поиск</span></span></span></div><h1 class=\"bt_bb_headline_tag\"><span class=\"bt_bb_headline_content\"><span>{{QUERY}}</span></span></h1></header></div><!-- /rowItemContent --></div><!-- /rowItem --></div><!-- /boldRow --></div><!-- boldCellInner --></div><!-- boldCell --></div><!-- port --></section>\t\t",
+   "meta": {
+    "title": "Вы искали {{QUERY}} - ОАО ГЛК",
+    "description": "",
+    "robots": "noindex, follow",
+    "canonical": "",
+    "alternates": {
+     "kir": "/?s={{QUERY}}",
+     "en": "/en/?s={{QUERY}}",
+     "ru": "/ru/?s={{QUERY}}"
+    },
+    "openGraph": {
+     "locale": "ru_RU",
+     "locale:alternate": "en_US",
+     "type": "article",
+     "title": "Вы искали {{QUERY}} - ОАО ГЛК",
+     "url": "https://slc.kg/ru/search/{{QUERY}}/",
+     "site_name": "ОАО ГЛК"
+    },
+    "twitter": {
+     "card": "summary_large_image",
+     "title": "Вы искали {{QUERY}} - ОАО ГЛК"
+    }
+   },
+   "jsonLd": [
+    "{\n\t    \"@context\": \"https://schema.org\",\n\t    \"@graph\": [\n\t        {\n\t            \"@type\": [\n\t                \"CollectionPage\",\n\t                \"SearchResultsPage\"\n\t            ],\n\t            \"@id\": \"https://slc.kg/ru/home/?s={{QUERY}}\",\n\t            \"url\": \"https://slc.kg/ru/home/?s={{QUERY}}\",\n\t            \"name\": \"Вы искали {{QUERY}} - ОАО ГЛК\",\n\t            \"isPartOf\": {\n\t                \"@id\": \"https://slc.kg/ru/home/#website\"\n\t            },\n\t            \"breadcrumb\": {\n\t                \"@id\": \"#breadcrumb\"\n\t            },\n\t            \"inLanguage\": \"ru-RU\"\n\t        },\n\t        {\n\t            \"@type\": \"BreadcrumbList\",\n\t            \"@id\": \"#breadcrumb\",\n\t            \"itemListElement\": [\n\t                {\n\t                    \"@type\": \"ListItem\",\n\t                    \"position\": 1,\n\t                    \"name\": \"Главная страница\",\n\t                    \"item\": \"https://slc.kg/ru/home/\"\n\t                },\n\t                {\n\t                    \"@type\": \"ListItem\",\n\t                    \"position\": 2,\n\t                    \"name\": \"Вы искали {{QUERY}}\"\n\t                }\n\t            ]\n\t        },\n\t        {\n\t            \"@type\": \"WebSite\",\n\t            \"@id\": \"https://slc.kg/ru/home/#website\",\n\t            \"url\": \"https://slc.kg/ru/home/\",\n\t            \"name\": \"ОАО ГЛК\",\n\t            \"description\": \"Государственная лизинговая компания\",\n\t            \"publisher\": {\n\t                \"@id\": \"https://slc.kg/ru/home/#organization\"\n\t            },\n\t            \"potentialAction\": [\n\t                {\n\t                    \"@type\": \"SearchAction\",\n\t                    \"target\": {\n\t                        \"@type\": \"EntryPoint\",\n\t                        \"urlTemplate\": \"https://slc.kg/ru/home/?s={search_term_string}\"\n\t                    },\n\t                    \"query-input\": {\n\t                        \"@type\": \"PropertyValueSpecification\",\n\t                        \"valueRequired\": true,\n\t                        \"valueName\": \"search_term_string\"\n\t                    }\n\t                }\n\t            ],\n\t            \"inLanguage\": \"ru-RU\"\n\t        },\n\t        {\n\t            \"@type\": \"Organization\",\n\t            \"@id\": \"https://slc.kg/ru/home/#organization\",\n\t            \"name\": \"ОАО ГЛК\",\n\t            \"url\": \"https://slc.kg/ru/home/\",\n\t            \"logo\": {\n\t                \"@type\": \"ImageObject\",\n\t                \"inLanguage\": \"ru-RU\",\n\t                \"@id\": \"https://slc.kg/ru/home/#/schema/logo/image/\",\n\t                \"url\": \"https://glk.quantex.kg/wp-content/uploads/2025/08/ru-dark.png\",\n\t                \"contentUrl\": \"https://glk.quantex.kg/wp-content/uploads/2025/08/ru-dark.png\",\n\t                \"width\": 1634,\n\t                \"height\": 418,\n\t                \"caption\": \"ОАО ГЛК\"\n\t            },\n\t            \"image\": {\n\t                \"@id\": \"https://slc.kg/ru/home/#/schema/logo/image/\"\n\t            }\n\t        }\n\t    ]\n\t}"
+   ],
+   "htmlAttrs": {
+    "lang": "ru-RU",
+    "data-bt-theme": "Avantage 2.5.7"
+   },
+   "bodyClass": "search search-no-results wp-theme-avantage bt_bb_plugin_active bt_bb_fe_preview_toggle btHeadingStyle_default btHasAltLogo btMenuVerticalLeftEnabled btStickyEnabled btHideMenu btLightSkin btBelowMenu noBodyPreloader btHardRoundedButtons btAccentLightHeader btWithSidebar btSidebarRight btShopSaleTagDesignRound elementor-default elementor-kit-6023",
+   "pageWrapAttrs": {
+    "className": "btPageWrap",
+    "id": "top"
+   },
+   "langLinks": [
+    {
+     "hreflang": "ky",
+     "href": "/?s={{QUERY}}",
+     "current": false
+    },
+    {
+     "hreflang": "en",
+     "href": "/en/?s={{QUERY}}",
+     "current": false
+    },
+    {
+     "hreflang": "ru",
+     "href": "/ru/?s={{QUERY}}",
+     "current": true
+    }
+   ]
+  },
+  "nothing": "\n\t\t\t\t\t<section class=\"btNoSearchResults bt_bb_section gutter\">\r\n\t\t\t<div class=\"bt_bb_port\">\r\n\t\t\t\t<div class=\"bt_bb_cell\">\r\n\t\t\t\t\t<div class=\"bt_bb_cell_inner\">\r\n\t\t\t\t\t\t<div class=\"bt_bb_row\">\r\n\t\t\t\t\t\t\t<div class=\"bt_bb_column col-md-12 col-ms-12 bt_bb_align_left bt_bb_vertical_align_top bt_bb_animation_fade_in animate bt_bb_padding_normal animated\" data-width=\"12\">\r\n\t\t\t\t\t\t\t\t<div class=\"bt_bb_column_content\">\r\n\t\t\t\t\t\t\t\t\t<header class=\"bt_bb_headline bt_bb_size_large\" data-bt-override-class=\"{}\"><h2 class=\"bt_bb_headline_tag\"><span class=\"bt_bb_headline_content\"><span>К сожалению, результаты по запросу: <span class=\"bt_bb_search_keyword\">{{QUERY}}</span></span></span></h2></header>\t\t\t\t\t\t\t\t\t<div class=\"bt_bb_separator bt_bb_bottom_spacing_normal bt_bb_border_style_none\"></div>\r\n\t\t\t\t\t\t\t\t\t<form role=\"search\" method=\"get\" id=\"searchform\" class=\"searchform\" action=\"/ru/home/\">\r\n\t\t\t\t\t\t\t\t\t\t<input type=\"search\" value=\"{{QUERY}}\" placeholder=\"Введите поисковый запрос\" name=\"s\" id=\"s\" >\r\n\t\t\t\t\t\t\t\t\t\t<input type=\"submit\" value=\"Поиск\">\r\n\t\t\t\t\t\t\t\t\t</form>\r\n\t\t\t\t\t\t\t\t\t<div class=\"bt_bb_separator bt_bb_top_spacing_normal bt_bb_bottom_spacing_normal bt_bb_border_style_solid\"></div>\r\n\t\t\t\t\t\t\t\t\t<div class=\"bt_bb_button bt_bb_color_scheme_6 bt_bb_style_outline bt_bb_size_normal\" style=\"; --primary-color:#ffffff; --secondary-color:#ca9e67;\" data-bt-override-class=\"{}\"><a href=\"/ru/home/\" target=\"_self\" class=\"bt_bb_link\" title=\"Вернуться на главную\"><span class=\"bt_bb_button_text\" >Вернуться на главную</span></a></div>\t\t\t\t\t\t\t\t</div>\r\n\t\t\t\t\t\t\t</div>\r\n\t\t\t\t\t\t</div>\r\n\t\t\t\t\t</div>\r\n\t\t\t\t</div>\r\n\t\t\t</div>\r\n\t\t</section>\r\n\t\t\t"
+ },
+ "en": {
+  "head": {
+   "contentPrefix": "\n\t\t<section class=\"bt_bb_section gutter bt_bb_vertical_align_top btPageHeadline bt_bb_background_image bt_bb_background_overlay_light_solid bt_bb_parallax btLightSkin \" style=\"background-image:url(/wp-content/uploads/2025/10/20251005_1612_-tylish-esk-ewspaper_simple_compose_01k6t7ymj2f9et3vss322n5f91-2.jpg)\" data-parallax=\"0.8\" data-parallax-offset=\"-300\"><div class=\"bt_bb_port port\"><div class=\"bt_bb_cell\"><div class=\"bt_bb_cell_inner\"><div class = \"bt_bb_row\"><div class=\"bt_bb_column\"><div class=\"bt_bb_column_content\"><header class=\"bt_bb_headline bt_bb_dash_top bt_bb_superheadline bt_bb_superheadline_outside bt_bb_size_large\" data-bt-override-class=\"{}\"><div class=\"bt_bb_headline_superheadline_outside\"><span class=\"bt_bb_headline_superheadline\"><span class=\"btBreadCrumbs\"><span><a href=\"/en/home-english/\">Home</a></span><span>Search</span></span></span></div><h1 class=\"bt_bb_headline_tag\"><span class=\"bt_bb_headline_content\"><span>{{QUERY}}</span></span></h1></header></div><!-- /rowItemContent --></div><!-- /rowItem --></div><!-- /boldRow --></div><!-- boldCellInner --></div><!-- boldCell --></div><!-- port --></section>\t\t",
+   "meta": {
+    "title": "Вы искали {{QUERY}} - ОАО ГЛК",
+    "description": "",
+    "robots": "noindex, follow",
+    "canonical": "",
+    "alternates": {
+     "kir": "/?s={{QUERY}}",
+     "en": "/en/?s={{QUERY}}",
+     "ru": "/ru/?s={{QUERY}}"
+    },
+    "openGraph": {
+     "locale": "en_US",
+     "locale:alternate": "ru_RU",
+     "type": "article",
+     "title": "Вы искали {{QUERY}} - ОАО ГЛК",
+     "url": "https://slc.kg/en/search/{{QUERY}}/",
+     "site_name": "ОАО ГЛК"
+    },
+    "twitter": {
+     "card": "summary_large_image",
+     "title": "Вы искали {{QUERY}} - ОАО ГЛК"
+    }
+   },
+   "jsonLd": [
+    "{\n\t    \"@context\": \"https://schema.org\",\n\t    \"@graph\": [\n\t        {\n\t            \"@type\": [\n\t                \"CollectionPage\",\n\t                \"SearchResultsPage\"\n\t            ],\n\t            \"@id\": \"https://slc.kg/en/home-english/?s={{QUERY}}\",\n\t            \"url\": \"https://slc.kg/en/home-english/?s={{QUERY}}\",\n\t            \"name\": \"Вы искали {{QUERY}} - ОАО ГЛК\",\n\t            \"isPartOf\": {\n\t                \"@id\": \"https://slc.kg/en/home-english/#website\"\n\t            },\n\t            \"breadcrumb\": {\n\t                \"@id\": \"#breadcrumb\"\n\t            },\n\t            \"inLanguage\": \"en-US\"\n\t        },\n\t        {\n\t            \"@type\": \"BreadcrumbList\",\n\t            \"@id\": \"#breadcrumb\",\n\t            \"itemListElement\": [\n\t                {\n\t                    \"@type\": \"ListItem\",\n\t                    \"position\": 1,\n\t                    \"name\": \"Главная страница\",\n\t                    \"item\": \"https://slc.kg/en/home-english/\"\n\t                },\n\t                {\n\t                    \"@type\": \"ListItem\",\n\t                    \"position\": 2,\n\t                    \"name\": \"Вы искали {{QUERY}}\"\n\t                }\n\t            ]\n\t        },\n\t        {\n\t            \"@type\": \"WebSite\",\n\t            \"@id\": \"https://slc.kg/en/home-english/#website\",\n\t            \"url\": \"https://slc.kg/en/home-english/\",\n\t            \"name\": \"ОАО ГЛК\",\n\t            \"description\": \"Государственная лизинговая компания\",\n\t            \"publisher\": {\n\t                \"@id\": \"https://slc.kg/en/home-english/#organization\"\n\t            },\n\t            \"potentialAction\": [\n\t                {\n\t                    \"@type\": \"SearchAction\",\n\t                    \"target\": {\n\t                        \"@type\": \"EntryPoint\",\n\t                        \"urlTemplate\": \"https://slc.kg/en/home-english/?s={search_term_string}\"\n\t                    },\n\t                    \"query-input\": {\n\t                        \"@type\": \"PropertyValueSpecification\",\n\t                        \"valueRequired\": true,\n\t                        \"valueName\": \"search_term_string\"\n\t                    }\n\t                }\n\t            ],\n\t            \"inLanguage\": \"en-US\"\n\t        },\n\t        {\n\t            \"@type\": \"Organization\",\n\t            \"@id\": \"https://slc.kg/en/home-english/#organization\",\n\t            \"name\": \"ОАО ГЛК\",\n\t            \"url\": \"https://slc.kg/en/home-english/\",\n\t            \"logo\": {\n\t                \"@type\": \"ImageObject\",\n\t                \"inLanguage\": \"en-US\",\n\t                \"@id\": \"https://slc.kg/en/home-english/#/schema/logo/image/\",\n\t                \"url\": \"https://glk.quantex.kg/wp-content/uploads/2025/08/ru-dark.png\",\n\t                \"contentUrl\": \"https://glk.quantex.kg/wp-content/uploads/2025/08/ru-dark.png\",\n\t                \"width\": 1634,\n\t                \"height\": 418,\n\t                \"caption\": \"ОАО ГЛК\"\n\t            },\n\t            \"image\": {\n\t                \"@id\": \"https://slc.kg/en/home-english/#/schema/logo/image/\"\n\t            }\n\t        }\n\t    ]\n\t}"
+   ],
+   "htmlAttrs": {
+    "lang": "en-US",
+    "data-bt-theme": "Avantage 2.5.7"
+   },
+   "bodyClass": "search search-no-results wp-theme-avantage bt_bb_plugin_active bt_bb_fe_preview_toggle btHeadingStyle_default btHasAltLogo btMenuVerticalLeftEnabled btStickyEnabled btHideMenu btLightSkin btBelowMenu noBodyPreloader btHardRoundedButtons btAccentLightHeader btWithSidebar btSidebarRight btShopSaleTagDesignRound elementor-default elementor-kit-6023",
+   "pageWrapAttrs": {
+    "className": "btPageWrap",
+    "id": "top"
+   },
+   "langLinks": [
+    {
+     "hreflang": "ky",
+     "href": "/?s={{QUERY}}",
+     "current": false
+    },
+    {
+     "hreflang": "en",
+     "href": "/en/?s={{QUERY}}",
+     "current": true
+    },
+    {
+     "hreflang": "ru",
+     "href": "/ru/?s={{QUERY}}",
+     "current": false
+    }
+   ]
+  },
+  "nothing": "\n\t\t\t\t\t<section class=\"btNoSearchResults bt_bb_section gutter\">\r\n\t\t\t<div class=\"bt_bb_port\">\r\n\t\t\t\t<div class=\"bt_bb_cell\">\r\n\t\t\t\t\t<div class=\"bt_bb_cell_inner\">\r\n\t\t\t\t\t\t<div class=\"bt_bb_row\">\r\n\t\t\t\t\t\t\t<div class=\"bt_bb_column col-md-12 col-ms-12 bt_bb_align_left bt_bb_vertical_align_top bt_bb_animation_fade_in animate bt_bb_padding_normal animated\" data-width=\"12\">\r\n\t\t\t\t\t\t\t\t<div class=\"bt_bb_column_content\">\r\n\t\t\t\t\t\t\t\t\t<header class=\"bt_bb_headline bt_bb_size_large\" data-bt-override-class=\"{}\"><h2 class=\"bt_bb_headline_tag\"><span class=\"bt_bb_headline_content\"><span>We are sorry, there are no results for: <span class=\"bt_bb_search_keyword\">{{QUERY}}</span></span></span></h2></header>\t\t\t\t\t\t\t\t\t<div class=\"bt_bb_separator bt_bb_bottom_spacing_normal bt_bb_border_style_none\"></div>\r\n\t\t\t\t\t\t\t\t\t<form role=\"search\" method=\"get\" id=\"searchform\" class=\"searchform\" action=\"/en/home-english/\">\r\n\t\t\t\t\t\t\t\t\t\t<input type=\"search\" value=\"{{QUERY}}\" placeholder=\"Enter search term\" name=\"s\" id=\"s\" >\r\n\t\t\t\t\t\t\t\t\t\t<input type=\"submit\" value=\"Search\">\r\n\t\t\t\t\t\t\t\t\t</form>\r\n\t\t\t\t\t\t\t\t\t<div class=\"bt_bb_separator bt_bb_top_spacing_normal bt_bb_bottom_spacing_normal bt_bb_border_style_solid\"></div>\r\n\t\t\t\t\t\t\t\t\t<div class=\"bt_bb_button bt_bb_color_scheme_6 bt_bb_style_outline bt_bb_size_normal\" style=\"; --primary-color:#ffffff; --secondary-color:#ca9e67;\" data-bt-override-class=\"{}\"><a href=\"/en/home-english/\" target=\"_self\" class=\"bt_bb_link\" title=\"Back to Homepage\"><span class=\"bt_bb_button_text\" >Back to Homepage</span></a></div>\t\t\t\t\t\t\t\t</div>\r\n\t\t\t\t\t\t\t</div>\r\n\t\t\t\t\t\t</div>\r\n\t\t\t\t\t</div>\r\n\t\t\t\t</div>\r\n\t\t\t</div>\r\n\t\t</section>\r\n\t\t\t"
+ }
+}

@@ -1,0 +1,1228 @@
+{
+  "ky": {
+    "sections": [
+      {
+        "id": "footer_contacts",
+        "colorScheme": 1,
+        "background": "rgb(2,32,104)",
+        "top": "medium",
+        "rows": [
+          {
+            "columnGap": 10,
+            "visibility": "desktop",
+            "columns": [
+              {
+                "width": 3,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 6,
+                  "md": 6,
+                  "lg": 3
+                },
+                "elements": [
+                  {
+                    "type": "heading",
+                    "text": "Байланыштар",
+                    "superheadline": "Байланыш"
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "0312 43-01-12",
+                    "href": "tel:0312430112",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "+996 557 755 711",
+                    "href": "tel:+996557755711",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "top": "extra_small",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Ишеним телефону:+996 312 43-01-12",
+                    "href": "tel:0312 43-01-12",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Ишеним почтасы: ishenim@slc.kg",
+                    "href": "mailto:ishenim@slc.kg",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "space",
+                    "top": "normal",
+                    "bottom": "medium"
+                  }
+                ]
+              },
+              {
+                "width": 3,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 6,
+                  "md": 6,
+                  "lg": 3
+                },
+                "elements": [
+                  {
+                    "type": "heading",
+                    "text": "Бизди кантип тапса болот?",
+                    "superheadline": "Жайгашкан жери"
+                  },
+                  {
+                    "type": "space",
+                    "top": "extra_small",
+                    "bottom": "none"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Бишкек,Чынгыз Айтматов проспекти,127",
+                    "href": "tel:6192708578",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space"
+                  },
+                  {
+                    "type": "space",
+                    "top": "normal",
+                    "bottom": "medium"
+                  }
+                ]
+              },
+              {
+                "width": 3,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 6,
+                  "md": 6,
+                  "lg": 3
+                },
+                "elements": [
+                  {
+                    "type": "image",
+                    "src": "/wp-content/uploads/2025/10/fookg-1-e1759832689211.png",
+                    "width": 200,
+                    "height": 62,
+                    "title": "foo(kg)",
+                    "align": "center",
+                    "boxHeight": 180
+                  }
+                ]
+              },
+              {
+                "width": 3,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 6,
+                  "md": 6,
+                  "lg": 3
+                },
+                "elements": [
+                  {
+                    "type": "heading",
+                    "text": "Биздин соц.тармак",
+                    "superheadline": "Биз менен бирге бол!"
+                  },
+                  {
+                    "type": "space",
+                    "top": "extra_small",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://api.whatsapp.com/send/?phone=%2B996557755711&text&type=phone_number&app_absent=0",
+                    "iconSet": "fontawesome",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://www.instagram.com/gosleasingkg",
+                    "iconSet": "fontawesome5brands",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://www.facebook.com/people/%D0%93%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BB%D0%B8%D0%B7%D0%B8%D0%BD%D0%B3%D0%BE%D0%B2%D0%B0%D1%8F-%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8F/61562665569444/",
+                    "iconSet": "fontawesome5brands",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "columnGap": 10,
+            "visibility": "mobile",
+            "columns": [
+              {
+                "width": 12,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 12,
+                  "md": 12,
+                  "lg": 12
+                },
+                "elements": [
+                  {
+                    "type": "heading",
+                    "text": "Биздин байланыштар",
+                    "superheadline": "Байланыш"
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "0312 43-01-12",
+                    "href": "tel:0312430112",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "+996 700 49-74-13",
+                    "href": "tel:+996700497413",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Почта: info@slc.kg",
+                    "href": "mailto:info@slc.kg",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Ишеним почтасы: ishenim@slc.kg",
+                    "href": "mailto:ishenim@slc.kg",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Ишеним телефону: +996 312 430 112 (130)",
+                    "href": "tel:+996312430112",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "space",
+                    "top": "medium",
+                    "bottom": "medium"
+                  },
+                  {
+                    "type": "heading",
+                    "text": "Бизди кантип тапса болот?",
+                    "superheadline": "Местоположение"
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Бишкек,ул.Московская 3",
+                    "href": "tel:6192708578",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "top": "none",
+                    "bottom": "normal"
+                  },
+                  {
+                    "type": "image",
+                    "src": "/wp-content/uploads/2025/10/-ogos-06-e1759494015529.png",
+                    "width": 190,
+                    "height": 59,
+                    "title": "Logos-06",
+                    "align": "left",
+                    "boxHeight": 180
+                  },
+                  {
+                    "type": "space",
+                    "top": "extra_small",
+                    "bottom": "none"
+                  },
+                  {
+                    "type": "heading",
+                    "text": "Биздин соц. тармак",
+                    "superheadline": "Бизди ээрчи!"
+                  },
+                  {
+                    "type": "space",
+                    "top": "normal"
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://api.whatsapp.com/send/?phone=%2B996557755711&text&type=phone_number&app_absent=0",
+                    "iconSet": "fontawesome",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://www.instagram.com/gosleasingkg",
+                    "iconSet": "fontawesome5brands",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://www.facebook.com/people/%D0%93%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BB%D0%B8%D0%B7%D0%B8%D0%BD%D0%B3%D0%BE%D0%B2%D0%B0%D1%8F-%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8F/61562665569444/",
+                    "iconSet": "fontawesome",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "medium"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "footer_licence",
+        "colorScheme": 2,
+        "background": "rgb(202,158,103)",
+        "rows": [
+          {
+            "columns": [
+              {
+                "width": 12,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 12,
+                  "md": 12,
+                  "lg": 12
+                },
+                "order": 1,
+                "visibility": "desktop",
+                "elements": [
+                  {
+                    "type": "text",
+                    "parts": [
+                      {
+                        "strong": "Мамлекеттик лизинг компаниясы"
+                      },
+                      " ачык акционердик коому 2024-жылдын 16-декабрындагы № 3-лицензиясы"
+                    ],
+                    "color": "white"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "visibility": "mobile",
+            "columns": [
+              {
+                "width": 12,
+                "align": "center",
+                "elements": [
+                  {
+                    "type": "text",
+                    "parts": [
+                      {
+                        "strong": "Мамлекеттик лизинг компаниясы"
+                      },
+                      " ачык акционердик коому 2024-жылдын 16-декабрындагы № 3-лицензиясы"
+                    ],
+                    "color": "white"
+                  },
+                  {
+                    "type": "space",
+                    "top": "normal"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "menu": {
+      "htmlId": "menu-kg-1",
+      "repeated": true,
+      "items": [
+        {
+          "id": 3985,
+          "label": "Башкы бет",
+          "href": "/ky/главная-кыргызча/",
+          "type": "custom",
+          "object": "custom",
+          "objectId": 3985
+        },
+        {
+          "id": 3986,
+          "label": "Компания жөнүндө",
+          "href": "/ky/биз-жөнүндө/",
+          "type": "custom",
+          "object": "custom",
+          "objectId": 3986
+        },
+        {
+          "id": 3991,
+          "label": "Продукттар",
+          "href": "/ky/кызматы/",
+          "type": "custom",
+          "object": "custom",
+          "objectId": 3991
+        },
+        {
+          "id": 4003,
+          "label": "Жеткирүүчүлөр жана өнөктөштөр",
+          "href": "/ky/жеткирүүчүлөрдүн-реестри/",
+          "type": "custom",
+          "object": "custom",
+          "objectId": 4003
+        },
+        {
+          "id": 7030,
+          "label": "Туруктуу өнүгүү",
+          "href": "/%d1%82%d1%83%d1%80%d1%83%d0%ba%d1%82%d1%83%d1%83-%d3%a9%d0%bd%d2%af%d0%b3%d2%af%d2%af/",
+          "type": "post_type",
+          "object": "page",
+          "objectId": 6847
+        },
+        {
+          "id": 4006,
+          "label": "Жаңылыктар",
+          "href": "/ky/жаңылыктар/",
+          "type": "custom",
+          "object": "custom",
+          "objectId": 4006
+        },
+        {
+          "id": 4008,
+          "label": "Сатып алуулар",
+          "href": "#",
+          "type": "custom",
+          "object": "custom",
+          "objectId": 4008
+        },
+        {
+          "id": 4004,
+          "label": "Байланыш",
+          "href": "/ky/байланыш/",
+          "type": "custom",
+          "object": "custom",
+          "objectId": 4004
+        }
+      ]
+    }
+  },
+  "ru": {
+    "sections": [
+      {
+        "id": "footer_contacts",
+        "colorScheme": 1,
+        "background": "rgb(2,32,104)",
+        "top": "medium",
+        "rows": [
+          {
+            "columnGap": 10,
+            "visibility": "desktop",
+            "columns": [
+              {
+                "width": 3,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 6,
+                  "md": 6,
+                  "lg": 3
+                },
+                "elements": [
+                  {
+                    "type": "heading",
+                    "text": "Наши контакты"
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "0312 43-01-12",
+                    "href": "tel:0312430112",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "+996 557 755 711",
+                    "href": "tel:+996557755711",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "top": "extra_small",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "+996 312 43-01-12 ",
+                    "href": "tel:+996312430112",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "top": "extra_small",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Электронная почта доверия: ishenim@slc.kg",
+                    "href": "Электронная почта доверия: ishenim@slc.kg",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "space",
+                    "top": "normal",
+                    "bottom": "medium"
+                  }
+                ]
+              },
+              {
+                "width": 3,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 6,
+                  "md": 6,
+                  "lg": 3
+                },
+                "elements": [
+                  {
+                    "type": "heading",
+                    "text": "Как нас найти?"
+                  },
+                  {
+                    "type": "space",
+                    "top": "extra_small",
+                    "bottom": "none"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "г. Бишкек, проспект Чынгыза Айтматова, 127.",
+                    "href": "tel:6192708578",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space"
+                  },
+                  {
+                    "type": "space",
+                    "top": "normal",
+                    "bottom": "medium"
+                  }
+                ]
+              },
+              {
+                "width": 3,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 6,
+                  "md": 6,
+                  "lg": 3
+                },
+                "elements": [
+                  {
+                    "type": "image",
+                    "src": "/wp-content/uploads/2025/10/foo-e1759832613573.png",
+                    "width": 240,
+                    "height": 61,
+                    "title": "foo",
+                    "align": "inherit",
+                    "boxHeight": 100
+                  }
+                ]
+              },
+              {
+                "width": 3,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 6,
+                  "md": 6,
+                  "lg": 3
+                },
+                "elements": [
+                  {
+                    "type": "heading",
+                    "text": "Наши социальные сети",
+                    "superheadline": "Следите за нами!"
+                  },
+                  {
+                    "type": "space",
+                    "top": "extra_small",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://api.whatsapp.com/send/?phone=%2B996557755711&text&type=phone_number&app_absent=0",
+                    "iconSet": "fontawesome",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://www.instagram.com/gosleasingkg",
+                    "iconSet": "fontawesome5brands",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://www.facebook.com/people/%D0%93%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BB%D0%B8%D0%B7%D0%B8%D0%BD%D0%B3%D0%BE%D0%B2%D0%B0%D1%8F-%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8F/61562665569444/",
+                    "iconSet": "fontawesome5brands",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "columnGap": 10,
+            "visibility": "mobile",
+            "columns": [
+              {
+                "width": 12,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 12,
+                  "md": 12,
+                  "lg": 12
+                },
+                "elements": [
+                  {
+                    "type": "heading",
+                    "text": "Наши контакты",
+                    "superheadline": "Контакты"
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "0312 43-01-12(130)",
+                    "href": "tel:0312430112",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "+996 700 49-74-13",
+                    "href": "tel:+996700497413",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Почта: info@slc.kg",
+                    "href": "mailto:info@slc.kg",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Телефон доверия: +996 312 43-01-12 (130)",
+                    "href": "tel:+996312430112",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Почта доверия: ishenim@slc.kg",
+                    "href": "mailto:ishenim@slc.kg",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "space",
+                    "top": "medium",
+                    "bottom": "medium"
+                  },
+                  {
+                    "type": "heading",
+                    "text": "Как найти нас?",
+                    "superheadline": "Местоположение"
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Бишкек,ул.Московская 3",
+                    "href": "tel:6192708578",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "top": "none",
+                    "bottom": "normal"
+                  },
+                  {
+                    "type": "image",
+                    "src": "/wp-content/uploads/2025/10/-ogos-04-e1759494073565.png",
+                    "width": 190,
+                    "height": 49,
+                    "title": "Logos-04",
+                    "align": "left",
+                    "boxHeight": 180
+                  },
+                  {
+                    "type": "space",
+                    "top": "none",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "heading",
+                    "text": "Наши соц. сети",
+                    "superheadline": "Следите за нами!"
+                  },
+                  {
+                    "type": "space",
+                    "top": "normal"
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://www.instagram.com/gosleasingkg",
+                    "iconSet": "fontawesome5brands",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://www.facebook.com/people/%D0%93%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BB%D0%B8%D0%B7%D0%B8%D0%BD%D0%B3%D0%BE%D0%B2%D0%B0%D1%8F-%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8F/61562665569444/",
+                    "iconSet": "fontawesome",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://api.whatsapp.com/send/?phone=%2B996557755711&text&type=phone_number&app_absent=0",
+                    "iconSet": "fontawesome",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "medium"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "footer_licence",
+        "colorScheme": 2,
+        "background": "rgb(202,158,103)",
+        "top": "none",
+        "bottom": "none",
+        "rows": [
+          {
+            "columns": [
+              {
+                "width": 12,
+                "padding": "none",
+                "visibility": "desktop",
+                "elements": [
+                  {
+                    "type": "text",
+                    "parts": [
+                      "Открытое акционерное общество ",
+                      {
+                        "strong": "«Государственная лизинговая компания»"
+                      },
+                      " Лицензия № 3 от 16 декабря 2024 года."
+                    ],
+                    "color": "white"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "visibility": "mobile",
+            "columns": [
+              {
+                "width": 12,
+                "align": "center",
+                "elements": [
+                  {
+                    "type": "text",
+                    "parts": [
+                      "Открытое акционерное общество ",
+                      {
+                        "strong": "«Государственная лизинговая компания»"
+                      },
+                      " Лицензия № 3 от 16 декабря 2024 года."
+                    ],
+                    "color": "white"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "en": {
+    "sections": [
+      {
+        "id": "footer_contacts",
+        "colorScheme": 1,
+        "background": "rgb(2,32,104)",
+        "top": "medium",
+        "rows": [
+          {
+            "columnGap": 10,
+            "visibility": "desktop",
+            "columns": [
+              {
+                "width": 3,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 6,
+                  "md": 6,
+                  "lg": 3
+                },
+                "elements": [
+                  {
+                    "type": "heading",
+                    "text": "Наши контакты"
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "0312 43-01-12",
+                    "href": "tel:0312430112",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "+996 557 755 711",
+                    "href": "tel:+996557755711",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "top": "extra_small",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "+996 312 43-01-12 ",
+                    "href": "tel:+996312430112",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "top": "extra_small",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Электронная почта доверия: ishenim@slc.kg",
+                    "href": "Электронная почта доверия: ishenim@slc.kg",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "space",
+                    "top": "normal",
+                    "bottom": "medium"
+                  }
+                ]
+              },
+              {
+                "width": 3,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 6,
+                  "md": 6,
+                  "lg": 3
+                },
+                "elements": [
+                  {
+                    "type": "heading",
+                    "text": "Как нас найти?"
+                  },
+                  {
+                    "type": "space",
+                    "top": "extra_small",
+                    "bottom": "none"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "г. Бишкек, проспект Чынгыза Айтматова, 127.",
+                    "href": "tel:6192708578",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space"
+                  },
+                  {
+                    "type": "space",
+                    "top": "normal",
+                    "bottom": "medium"
+                  }
+                ]
+              },
+              {
+                "width": 3,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 6,
+                  "md": 6,
+                  "lg": 3
+                },
+                "elements": [
+                  {
+                    "type": "image",
+                    "src": "/wp-content/uploads/2025/10/foo-e1759832613573.png",
+                    "width": 240,
+                    "height": 61,
+                    "title": "foo",
+                    "align": "inherit",
+                    "boxHeight": 100
+                  }
+                ]
+              },
+              {
+                "width": 3,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 6,
+                  "md": 6,
+                  "lg": 3
+                },
+                "elements": [
+                  {
+                    "type": "heading",
+                    "text": "Наши социальные сети",
+                    "superheadline": "Следите за нами!"
+                  },
+                  {
+                    "type": "space",
+                    "top": "extra_small",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://api.whatsapp.com/send/?phone=%2B996557755711&text&type=phone_number&app_absent=0",
+                    "iconSet": "fontawesome",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://www.instagram.com/gosleasingkg",
+                    "iconSet": "fontawesome5brands",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://www.facebook.com/people/%D0%93%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BB%D0%B8%D0%B7%D0%B8%D0%BD%D0%B3%D0%BE%D0%B2%D0%B0%D1%8F-%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8F/61562665569444/",
+                    "iconSet": "fontawesome5brands",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "columnGap": 10,
+            "visibility": "mobile",
+            "columns": [
+              {
+                "width": 12,
+                "responsive": {
+                  "xs": 12,
+                  "sm": 12,
+                  "md": 12,
+                  "lg": 12
+                },
+                "elements": [
+                  {
+                    "type": "heading",
+                    "text": "Наши контакты",
+                    "superheadline": "Контакты"
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "0312 43-01-12(130)",
+                    "href": "tel:0312430112",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "+996 700 49-74-13",
+                    "href": "tel:+996700497413",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Почта: info@slc.kg",
+                    "href": "mailto:info@slc.kg",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Телефон доверия: +996 312 43-01-12 (130)",
+                    "href": "tel:+996312430112",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Почта доверия: ishenim@slc.kg",
+                    "href": "mailto:ishenim@slc.kg",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "space",
+                    "top": "medium",
+                    "bottom": "medium"
+                  },
+                  {
+                    "type": "heading",
+                    "text": "Как найти нас?",
+                    "superheadline": "Местоположение"
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "small"
+                  },
+                  {
+                    "type": "contact",
+                    "text": "Бишкек,ул.Московская 3",
+                    "href": "tel:6192708578",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "top": "none",
+                    "bottom": "normal"
+                  },
+                  {
+                    "type": "image",
+                    "src": "/wp-content/uploads/2025/10/-ogos-04-e1759494073565.png",
+                    "width": 190,
+                    "height": 49,
+                    "title": "Logos-04",
+                    "align": "left",
+                    "boxHeight": 180
+                  },
+                  {
+                    "type": "space",
+                    "top": "none",
+                    "bottom": "extra_small"
+                  },
+                  {
+                    "type": "heading",
+                    "text": "Наши соц. сети",
+                    "superheadline": "Следите за нами!"
+                  },
+                  {
+                    "type": "space",
+                    "top": "normal"
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://www.instagram.com/gosleasingkg",
+                    "iconSet": "fontawesome5brands",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://www.facebook.com/people/%D0%93%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F-%D0%BB%D0%B8%D0%B7%D0%B8%D0%BD%D0%B3%D0%BE%D0%B2%D0%B0%D1%8F-%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8F/61562665569444/",
+                    "iconSet": "fontawesome",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "social",
+                    "href": "https://api.whatsapp.com/send/?phone=%2B996557755711&text&type=phone_number&app_absent=0",
+                    "iconSet": "fontawesome",
+                    "glyph": ""
+                  },
+                  {
+                    "type": "space",
+                    "bottom": "medium"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "footer_licence",
+        "colorScheme": 2,
+        "background": "rgb(202,158,103)",
+        "top": "none",
+        "bottom": "none",
+        "rows": [
+          {
+            "columns": [
+              {
+                "width": 12,
+                "padding": "none",
+                "visibility": "desktop",
+                "elements": [
+                  {
+                    "type": "text",
+                    "parts": [
+                      "Открытое акционерное общество ",
+                      {
+                        "strong": "«Государственная лизинговая компания»"
+                      },
+                      " Лицензия № 3 от 16 декабря 2024 года."
+                    ],
+                    "color": "white"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "visibility": "mobile",
+            "columns": [
+              {
+                "width": 12,
+                "align": "center",
+                "elements": [
+                  {
+                    "type": "text",
+                    "parts": [
+                      "Открытое акционерное общество ",
+                      {
+                        "strong": "«Государственная лизинговая компания»"
+                      },
+                      " Лицензия № 3 от 16 декабря 2024 года."
+                    ],
+                    "color": "white"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

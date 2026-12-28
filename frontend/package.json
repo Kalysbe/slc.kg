@@ -9,12 +9,26 @@
     "lint": "eslint",
     "test": "vitest run",
     "legacy:import": "node scripts/legacy/import-page.mjs",
-    "visual:compare": "node scripts/visual/compare.mjs"
+    "uploads:copy": "node scripts/legacy/copy-uploads.mjs",
+    "visual:compare": "node scripts/visual/compare.mjs",
+    "payload": "node --env-file-if-exists=.env.local --no-warnings node_modules/payload/bin.js --disable-transpile",
+    "cms:news": "node --env-file-if-exists=.env.local --no-warnings scripts/cms/news.ts",
+    "cms:migration": "node --env-file-if-exists=.env.local scripts/cms/migration.mjs",
+    "cms:import": "node --env-file-if-exists=.env.local --no-warnings scripts/cms/import-all.ts"
   },
   "dependencies": {
+    "@payloadcms/db-postgres": "^3.97.0",
+    "@payloadcms/email-nodemailer": "^3.97.0",
+    "@payloadcms/next": "^3.97.0",
+    "@payloadcms/richtext-lexical": "^3.97.0",
+    "@payloadcms/translations": "^3.97.0",
+    "graphql": "^16.15.0",
     "next": "16.4.6",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "nodemailer": "^10.6.10",
+    "payload": "^3.97.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

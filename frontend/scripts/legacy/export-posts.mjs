@@ -90,6 +90,8 @@ await pool(posts, 4, async (p) => {
     date: p.date,
     title: text(`SELECT HEX(post_title) FROM slc_db.wp_posts WHERE ID=${p.id}`),
     content: text(`SELECT HEX(post_content) FROM slc_db.wp_posts WHERE ID=${p.id}`),
+    // Only when written by hand (WordPress otherwise makes it from the text).
+    excerpt: text(`SELECT HEX(post_excerpt) FROM slc_db.wp_posts WHERE ID=${p.id}`) || undefined,
     thumbnail: thumbs.get(p.id) ?? null,
     gallery: gallery.get(p.id) ?? [],
     categories: term(CATEGORY),

@@ -1,16 +1,15 @@
 import fs from 'node:fs';
 import { Readable } from 'node:stream';
-import { mediaFile } from '@/lib/media';
+import { cmsMediaFile, mediaFile, uploadsDir } from '@/lib/media';
 
-// Internal route: src/proxy.ts rewrites /wp-content/uploads/… here when UPLOADS_DIR is set.
+// Internal route: src/proxy.ts rewrites /wp-content/uploads/… here (cms/… are the images of the CMS library).
 export const dynamic = 'force-dynamic';
 
 const notFound = () => new Response('Not Found', { status: 404, headers: { 'content-type': 'text/plain' } });
 
 export async function GET(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
-  const root = process.env.UPLOADS_DIR;
-  if (!root) return notFound();
-  const media = mediaFile(root, (await params).path);
+  const segments = (await params).path;
+  const media = segments[0] === 'cms' ? cmsMediaFile(segments.slice(1)) : mediaFile(uploadsDir(), segments);
   if (!media) return notFound();
   const lastModified = media.mtime.toUTCString();
   const etag = `W/"${media.size.toString(16)}-${media.mtime.getTime().toString(16)}"`;

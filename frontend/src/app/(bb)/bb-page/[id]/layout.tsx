@@ -4,7 +4,9 @@ import { servedPages } from '@/content/pages/served';
 
 // Internal route: src/proxy.ts rewrites the page's real URL here. Its own root layout, because
 // <html>/<body> attributes differ per page and language (as for the imported pages).
-export const dynamicParams = false;
+// New ids appear when the admin panel publishes; src/cms/publishHooks.ts then regenerates the pages. The
+// time limit covers a fresh deploy: its prebuilt pages do not know what was published before it.
+export const revalidate = 300;
 export const generateStaticParams = () => servedPages().map((e) => ({ id: String(e.wpId) }));
 
 type Params = { params: Promise<{ id: string }> };

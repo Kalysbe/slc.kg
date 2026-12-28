@@ -3,12 +3,14 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import LegacyDocument from './LegacyDocument';
 import { legacyMetadata } from './metadata';
+import type { LegacyScript } from './types';
 import { PageContent } from './PageContent';
+import { PostText } from '@/components/site/Post';
 import { servedPage, type BbPageFull } from '@/content/pages/load';
 import { sectionsOf } from '@/content/pages';
 import { adjacentPosts, contentImageCount, loadPost, postsOf } from '@/content/posts/load';
-import { header, socialLinks } from '@/content/header';
-import { footer } from '@/content/footer';
+import { siteHeader, socialLinks } from '@/content/header';
+import { siteFooter } from '@/content/footer';
 import type { Lang } from '@/content/types';
 import { MainHeader, VerticalHeaderTop } from '@/components/site/Header';
 import { SiteFooter } from '@/components/site/Footer';
@@ -18,6 +20,9 @@ import { CaseHolder } from '@/components/site/Case';
 import { cases } from '@/content/cases/load';
 import { POSTS_PER_PAGE, PostListHolder } from '@/components/site/PostList';
 import { listBase, listPosts, loadList } from '@/content/lists/load';
+import { SearchHolder } from '@/components/site/SearchResults';
+import { SEARCH_BASE } from '@/lib/searchRequest';
+import { searchPage } from './searchPage';
 import notFoundPages from '@/content/notFound.json';
 import { html } from '@/components/bb/engine/html';
 import { BbSection } from '@/components/bb/engine/BbSection';
@@ -37,7 +42,18 @@ const SHELL = { ky: kyHome, ru: ruHome, en: enHome };
 /** Legacy scripts replaced by components: the portfolio tiles AJAX loader (see PortfolioTiles) and the
  * leasing calculator script with its WordPress settings (see LeasingCalculatorBehavior). */
 const DROPPED_SCRIPTS = new Set(['bt_bb_portfolio_tiles-js', 'glc-leasing-calculator-js-js-extra', 'glc-leasing-calculator-js-js']);
-const hasTiles = (nodes: BbNode[]): boolean => nodes.some((n) => typeof n !== 'string' && (n.tag === 'bt_bb_masonry_portfolio_tiles' || hasTiles(n.children ?? [])));
+const hasTag = (nodes: BbNode[], tag: string): boolean => nodes.some((n) => typeof n !== 'string' && (n.tag === tag || hasTag(n.children ?? [], tag)));
+
+/** Contact Form 7's own script and style, on pages with a form; it talks to src/app/wp-json/contact-form-7. */
+const CF7 = '/wp-content/plugins/contact-form-7/includes';
+const FORM_STYLES = [{ id: 'contact-form-7-css', href: `${CF7}/css/styles.css?ver=6.1.1` }];
+const FORM_SCRIPTS: LegacyScript[] = [
+  { src: '/wp-includes/js/dist/hooks.min.js?ver=4d63a3d491d11ffd8ac6', id: 'wp-hooks-js', type: 'text/javascript' },
+  { src: '/wp-includes/js/dist/i18n.min.js?ver=5e580eb46a90c2b997e6', id: 'wp-i18n-js', type: 'text/javascript' },
+  { src: `${CF7}/swv/js/index.js?ver=6.1.1`, id: 'swv-js', type: 'text/javascript' },
+  { code: 'var wpcf7 = { "api": { "root": "/wp-json/", "namespace": "contact-form-7/v1" } };', id: 'contact-form-7-js-before', type: 'text/javascript' },
+  { src: `${CF7}/js/index.js?ver=6.1.1`, id: 'contact-form-7-js', type: 'text/javascript' },
+];
 
 type ShellProps = {
   lang: Lang;
@@ -46,12 +62,14 @@ type ShellProps = {
   /** Images WordPress counted in the content (decides lazy loading of the footer logos). */
   contentImages: number;
   portfolioTiles?: boolean;
+  /** The page has an application form. */
+  form?: boolean;
   /** Not a Bold Builder page (post, list, project): WordPress runs the footer through wpautop. */
   autop?: boolean;
   children: ReactNode;
 };
 
-function SiteShell({ lang, url, head: h, contentImages, portfolioTiles = false, autop = false, children }: ShellProps) {
+function SiteShell({ lang, url, head: h, contentImages, portfolioTiles = false, form = false, autop = false, children }: ShellProps) {
   const shell = SHELL[lang];
   return (
     <LegacyDocument
@@ -59,15 +77,16 @@ function SiteShell({ lang, url, head: h, contentImages, portfolioTiles = false, 
       bodyClass={h.bodyClass}
       pageWrapAttrs={h.pageWrapAttrs}
       jsonLd={h.jsonLd}
-      scripts={shell.scripts.filter((s) => !s.id || !DROPPED_SCRIPTS.has(s.id))}
+      scripts={[...shell.scripts.filter((s) => !s.id || !DROPPED_SCRIPTS.has(s.id)), ...(form ? FORM_SCRIPTS : [])]}
+      styles={form ? FORM_STYLES : undefined}
       HeadAssets={shell.HeadAssets}
       header={
         <>
-          <VerticalHeaderTop content={header[lang]} />
-          <MainHeader content={header[lang]} social={socialLinks} currentPath={url} />
+          <VerticalHeaderTop content={siteHeader(lang)} />
+          <MainHeader content={siteHeader(lang)} social={socialLinks()} currentPath={url} />
         </>
       }
-      footer={<SiteFooter content={footer[lang]} currentPath={url} homeHref={header[lang].homeHref} imagesBefore={contentImages} autop={autop} />}
+      footer={<SiteFooter content={siteFooter(lang)} currentPath={url} homeHref={siteHeader(lang).homeHref} imagesBefore={contentImages} autop={autop} />}
       tail={<BodyTail links={h.langLinks} portfolioTiles={portfolioTiles} />}
     >
       {children}
@@ -91,7 +110,9 @@ export function BbPageLayout({ id, children }: { id: string; children: ReactNode
       url={page.url}
       head={page.head}
       contentImages={imagesBefore(page.content, new Date(), published).count}
-      portfolioTiles={hasTiles(page.content)}
+      portfolioTiles={hasTag(page.content, 'bt_bb_masonry_portfolio_tiles')}
+      form={hasTag(page.content, 'bt_bb_contact_form_7')}
+      autop={page.text !== undefined}
     >
       {children}
     </SiteShell>
@@ -102,6 +123,7 @@ export function BbPageContent({ id }: { id: string }) {
   const { entry, page } = loadPage(id);
   return (
     <PageContent prefix={page.head.contentPrefix}>
+      {page.text !== undefined && <PostText content={page.text} lang={entry.lang} />}
       {sectionsOf(page).map((_, i) => (
         <BbSection key={i} page={page} lang={entry.lang} index={i} />
       ))}
@@ -210,6 +232,47 @@ export function CaseContentArea({ id }: { id: string }) {
       {html(project.head.contentPrefix ?? '\n\t\t\t\t')}
       <div className="btContentHolder">
         <CaseHolder project={project} prev={prev} next={next} />
+      </div>
+      {'\n'}
+    </div>
+  );
+}
+
+/* ---- search (/?s=…, /ru/page/2/?s=…; see searchRequest) ---- */
+
+export type SearchParams = { lang: string; page: string; query: string };
+
+/** Route parameters -> search; the query segment starts with "_" so that it is never empty (see src/proxy.ts). */
+function loadSearch(p: SearchParams) {
+  if (!Object.hasOwn(SHELL, p.lang) || !/^\d{1,4}$/.test(p.page)) notFound();
+  const lang = p.lang as Lang;
+  const page = Math.max(1, Number(p.page));
+  const query = decodeURIComponent(p.query).slice(1);
+  return { lang, page, query, ...searchPage(lang, query, page) };
+}
+
+export async function searchMetadata(p: SearchParams): Promise<Metadata> {
+  return legacyMetadata(loadSearch(p).head.meta);
+}
+
+export function SearchLayout({ params, children }: { params: SearchParams; children: ReactNode }) {
+  const s = loadSearch(params);
+  const shown = s.results.slice((s.page - 1) * POSTS_PER_PAGE, s.page * POSTS_PER_PAGE);
+  const images = shown.reduce((n, r) => n + (r.type === 'page' ? 0 : contentImageCount(r.post)), 0);
+  return (
+    <SiteShell lang={s.lang} url={SEARCH_BASE[s.lang]} head={s.head} contentImages={images} autop>
+      {children}
+    </SiteShell>
+  );
+}
+
+export function SearchContentArea({ params }: { params: SearchParams }) {
+  const s = loadSearch(params);
+  return (
+    <div className="btContentWrap btClear">
+      {html(s.head.contentPrefix ?? '\n\t\t\t\t')}
+      <div className="btContentHolder">
+        <SearchHolder results={s.results} query={s.query} page={s.page} lang={s.lang} nothing={s.nothing} allPosts={postsOf(s.lang)} />
       </div>
       {'\n'}
     </div>

@@ -9,6 +9,8 @@ type Props = {
   jsonLd: string[];
   scripts: LegacyScript[];
   HeadAssets: ComponentType;
+  /** Stylesheets only some pages have; before the others, as WordPress prints plugin styles. */
+  styles?: { id: string; href: string }[];
   header: ReactNode;
   footer: ReactNode;
   tail: ReactNode;
@@ -26,6 +28,7 @@ export default function LegacyDocument({
   jsonLd,
   scripts,
   HeadAssets,
+  styles = [],
   header,
   footer,
   tail,
@@ -36,6 +39,9 @@ export default function LegacyDocument({
       {/* App Router root layout: <head> is allowed; the stylesheets must stay in WordPress order. */}
       {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
+        {styles.map((s) => (
+          <link key={s.id} rel="stylesheet" id={s.id} href={s.href} media="all" />
+        ))}
         <HeadAssets />
         {jsonLd.map((json, i) => (
           <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />

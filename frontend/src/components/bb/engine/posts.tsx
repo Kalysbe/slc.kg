@@ -1,12 +1,12 @@
 /**
  * Elements that list posts. WordPress filled them in by AJAX or queries; here they are rendered from
- * the exported data (src/content/projects.ts) by the same components as the home page blocks.
+ * the exported data (src/content/cases) by the same components as the home page blocks.
  */
 import { createElement } from 'react';
 import { atts, Classes, type ElementRenderer } from './element';
 import { UnsupportedError } from './errors';
 import { PortfolioTiles } from '@/components/bb/PortfolioTiles';
-import { projectCategories, projects } from '@/content/projects';
+import { projectCategories, projectTiles } from '@/content/projects';
 import type { Lang } from '@/content/types';
 
 /** The theme's esc_html__( 'All', 'avantage' ): translated only into Russian. */
@@ -24,7 +24,7 @@ export const portfolioTiles: ElementRenderer = (node, ctx) => {
   const number = a.number === '' || n > 1000 ? 1000 : n < 1 ? 1 : n;
   const extra = new Classes(a.el_class !== '' ? [a.el_class] : [], false).hidden(a.responsive).toString();
   return createElement(PortfolioTiles, {
-    projects: projects[ctx.lang].slice(0, number),
+    projects: projectTiles(ctx.lang).slice(0, number),
     columns: a.columns,
     gap: a.gap,
     look: a.look,

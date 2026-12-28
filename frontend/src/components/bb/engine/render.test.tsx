@@ -19,13 +19,13 @@ const normalization: NormalizeOptions = {
     boldBuilderNormalization.dropElement!(attrs) || (attrs.some((a) => a.name === 'rel' && a.value === 'preload') && attrs.some((a) => a.name === 'as' && a.value === 'image')),
 };
 
-const pageOf = homePage as Record<string, (typeof homePage)['ru']>;
+const pageOf = { ky: homePage('ky'), ru: homePage('ru'), en: homePage('en') } as Record<string, ReturnType<typeof homePage>>;
 
 /** Sections (0-based) the engine renders exactly as WordPress; grows as elements are added. */
 const pages = [
-  { lang: 'ky', content: sectionsOf(homePage.ky), sections: [0, 1, 2, 3, 4, 7] },
-  { lang: 'ru', content: sectionsOf(homePage.ru), sections: [0, 1, 2, 3, 4, 7] },
-  { lang: 'en', content: sectionsOf(homePage.en), sections: [0, 1, 2, 3, 4, 7, 8, 9] },
+  { lang: 'ky', content: sectionsOf(homePage('ky')), sections: [0, 1, 2, 3, 4, 7] },
+  { lang: 'ru', content: sectionsOf(homePage('ru')), sections: [0, 1, 2, 3, 4, 7] },
+  { lang: 'en', content: sectionsOf(homePage('en')), sections: [0, 1, 2, 3, 4, 7, 8, 9] },
 ];
 
 describe.each(pages)('home $lang', ({ lang, sections }) => {

@@ -40,5 +40,15 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# originals of the CMS media library (the images in use are copied to public/ by the news export)
+/cms-media/
+
 # visual comparison output
 /visual-diff/
+
+# what the admin panel published (src/cms/publish.ts); documents sent with applications
+/cms-content/
+/cms-private/
+
+# the old site's images and documents (npm run uploads:copy)
+/uploads/

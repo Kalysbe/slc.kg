@@ -7,21 +7,25 @@ import { NewsSection } from '@/components/site/NewsSection';
 import { BbSection } from '@/components/bb/engine/BbSection';
 import type { PageReplacements } from './legacyRoute';
 
-/** Home sections built from live data (WordPress filled them with queries / AJAX), by section index. */
-const DYNAMIC: Record<number, (lang: Lang) => ReactNode> = {
-  5: (lang) => <ProjectsSection content={homeProjects[lang]} />,
-  6: (lang) => <NewsSection content={homeNews[lang]} />,
-};
+/**
+ * One home section. A component, not a ready element: the routes below are set up once per server start,
+ * and the content must be read on each render to show what the admin panel published since.
+ */
+function HomeSection({ lang, index }: { lang: Lang; index: number }) {
+  // Sections built from live data (WordPress filled them with queries / AJAX).
+  if (index === 5) return <ProjectsSection content={homeProjects(lang)} />;
+  if (index === 6) return <NewsSection content={homeNews(lang)} />;
+  return <BbSection page={homePage(lang)} lang={lang} index={index} />;
+}
 
 /**
  * The home pages no longer use imported markup for their content: every section is rendered from the
- * page's Bold Builder content (src/content/pages) by the engine, except the dynamic ones above.
+ * page's Bold Builder content (src/content/pages) by the engine, except the two built from live data.
  */
 export function homeReplacements(lang: Lang): PageReplacements {
-  const page = homePage[lang];
   const replace: Record<string, ReactNode> = {};
-  sectionsOf(page).forEach((_, i) => {
-    replace[`Section${String(i + 1).padStart(2, '0')}`] = DYNAMIC[i] ? DYNAMIC[i](lang) : <BbSection page={page} lang={lang} index={i} />;
+  sectionsOf(homePage(lang)).forEach((_, i) => {
+    replace[`Section${String(i + 1).padStart(2, '0')}`] = <HomeSection lang={lang} index={i} />;
   });
   return {
     replace,

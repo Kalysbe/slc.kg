@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { boldBuilderNormalization, normalizeHtml, normalizedHtml, type NormalizeOptions } from '@/test/html';
-import { adjacentPosts, loadPost, postEntries, postsOf } from '@/content/posts/load';
+import { wordpressNews } from '@/content/posts/load';
 import { PostHolder } from './Post';
 
 // Every news post against the content holder WordPress rendered (scripts/legacy/export-posts.mjs).
@@ -17,12 +17,12 @@ const wpHolder = (lang: string, id: number) =>
     .replace(/(sharer\.php\?u=|share\.php\?url=|send\?text=)\//g, '$1https://slc.kg/');
 
 const render = (id: number) => {
-  const post = loadPost(id)!;
-  const { prev, next } = adjacentPosts(post);
-  return normalizedHtml(<PostHolder post={post} prev={prev} next={next} posts={postsOf(post.lang)} />, normalization);
+  const post = wordpressNews.load(id)!;
+  const { prev, next } = wordpressNews.adjacent(post);
+  return normalizedHtml(<PostHolder post={post} prev={prev} next={next} posts={wordpressNews.ofLang(post.lang)} />, normalization);
 };
 
-const entries = postEntries.filter((e) => e.fixture);
+const entries = wordpressNews.entries();
 
 // React's server renderer adds <link rel="preload"> for images; hoisted into <head> in a page.
 const normalization: NormalizeOptions = {

@@ -16,8 +16,8 @@ import { UnsupportedError } from './errors';
 import { column, columnInner, row, rowInner, section } from './layout';
 import { contentSlider, contentSliderItem, floatingImage } from './slider';
 import { portfolioTiles } from './posts';
-import { shortcodeBlock } from './plugins';
-import { accordion, accordionItem, button, floatingElement, headline, image, rawContent, counter, separator, service, text } from './content';
+import { contactForm7, shortcodeBlock } from './plugins';
+import { accordion, accordionItem, button, floatingElement, headline, icon, image, rawContent, counter, separator, service, text } from './content';
 
 const ELEMENTS: Record<string, ElementRenderer> = {
   bt_bb_section: section,
@@ -31,6 +31,7 @@ const ELEMENTS: Record<string, ElementRenderer> = {
   bt_bb_image: image,
   bt_bb_button: button,
   bt_bb_text: text,
+  bt_bb_icon: icon,
   bt_bb_service: service,
   bt_bb_accordion: accordion,
   bt_bb_accordion_item: accordionItem,
@@ -41,6 +42,7 @@ const ELEMENTS: Record<string, ElementRenderer> = {
   bt_bb_floating_image: floatingImage,
   bt_bb_masonry_portfolio_tiles: portfolioTiles,
   bt_bb_shortcode: shortcodeBlock,
+  bt_bb_contact_form_7: contactForm7,
 };
 
 /** Tags the engine can render (for tooling and tests). */

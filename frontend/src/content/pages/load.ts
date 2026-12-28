@@ -1,9 +1,8 @@
 // Server-only (reads the exported JSON from disk).
-import fs from 'node:fs';
-import path from 'node:path';
 import type { BbNode } from '@/components/bb/engine/shortcodes.mjs';
 import type { LangLink } from '@/components/site/BodyTail';
 import type { legacyMetadata } from '@/legacy/metadata';
+import { readContent } from '@/content/store';
 import { servedPages, type PageEntry } from './served';
 
 /** An exported page with what WordPress put around its content. */
@@ -11,6 +10,8 @@ export type BbPageFull = {
   wpId: number;
   url: string;
   content: BbNode[];
+  /** Pages not made with Bold Builder: their text (HTML, WordPress adds the paragraphs); content is empty. */
+  text?: string;
   head: {
     /** Theme markup before the content holder (page headline), see PageContent. */
     contentPrefix: string | null;
@@ -23,11 +24,8 @@ export type BbPageFull = {
   };
 };
 
-const DIR = path.join(process.cwd(), 'src', 'content', 'pages');
-
 export function servedPage(id: number): { entry: PageEntry; page: BbPageFull } | null {
   const entry = servedPages().find((e) => e.wpId === id);
   if (!entry) return null;
-  const page = JSON.parse(fs.readFileSync(path.join(DIR, entry.lang, `${entry.name}.json`), 'utf8')) as BbPageFull;
-  return { entry, page };
+  return { entry, page: readContent<BbPageFull>(`pages/${entry.lang}/${entry.name}.json`) };
 }

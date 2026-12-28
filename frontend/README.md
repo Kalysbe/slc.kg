@@ -4,9 +4,8 @@
 
 ## Как это устроено
 
-Миграция идёт постранично («strangler»): Next.js отдаёт уже переписанные страницы,
-а всё остальное прозрачно проксирует на WordPress (`fallback`-rewrite в `next.config.ts`).
-Сайт всегда работает целиком.
+Сайт работает без WordPress: страницы, картинки, документы, формы, поиск, RSS и карту сайта отдаёт Next.js.
+WordPress нужен только для повторной выгрузки содержимого и скриншотной сверки со старым сайтом.
 
 | Что | Где |
 |---|---|
@@ -17,10 +16,11 @@
 | SEO-метаданные из Yoast → Metadata API | `src/legacy/metadata.ts` |
 | Разметка, импортированная из WordPress (генерируется, не править руками) | `src/legacy/generated/<lang>/<slug>/` |
 | **Переписанные компоненты** (на данных) | `src/components/site/` — шапка: `Header.tsx` |
-| **Контент** (меню, логотипы, соцсети; позже — из CMS) | `src/content/` — `header.ts`, типы в `types.ts` |
+| **Контент** (выгружен из WordPress) | `src/content/` — JSON-файлы и типы в `types.ts` |
+| **Контент, опубликованный из админки** | `cms-content/` (или `CMS_CONTENT_DIR`), читается через `src/content/store.ts` поверх `src/content/` |
 | Тесты эквивалентности: компонент выдаёт тот же HTML, что WordPress | `src/components/**/*.test.tsx` (`npm test`) |
 | CSS/JS/шрифты темы и плагинов (те же пути) | `public/wp-content/…`, `public/wp-includes/…` |
-| Медиафайлы `/wp-content/uploads/…` | пока отдаёт WordPress (через прокси) |
+| Медиафайлы `/wp-content/uploads/…` | `uploads/` (или `UPLOADS_DIR`), не в Git; копирует `npm run uploads:copy` |
 
 ### Этапы
 1. **Импорт** — страница один раз конвертируется из HTML WordPress в React-компоненты
@@ -28,7 +28,7 @@
    поэтому страница совпадает пиксель в пиксель.
 2. **Рефакторинг** — сгенерированные компоненты постепенно переносятся в `src/components`
    и переводятся на данные (меню, тексты, новости — из CMS), jQuery-поведение переписывается на React.
-3. **Отключение WordPress** — когда прокси больше не нужен.
+3. **Отключение WordPress** — сделано.
 
 После каждого шага — **скриншотная сверка** с оригиналом.
 
@@ -44,7 +44,7 @@
 
 Сделано: **шапка** (меню, логотипы, соцсети, подсветка текущего пункта меню), **подвал** (`src/components/site/Footer.tsx` + `src/content/footer.ts`; блоки Bold Builder — `src/components/bb/BoldBuilder.tsx`, переиспользуются для контента страниц),
 **«Наши реализованные проекты»** и **«Последние новости»** на главных (`ProjectsSection.tsx`, `NewsSection.tsx` с общей оболочкой `HomeSection.tsx` в `src/components/site/`;
-данные — `src/content/home.ts`, `projects.ts`, `news.ts`; новости извлечены из импортированной разметки `scripts/legacy/extract-news.mjs`).
+данные — `src/content/home.ts`, `projects.ts`; новости — 6 последних записей из `src/content/posts`, `news.ts`).
 В WordPress плитки проектов подгружались AJAX-запросом с nonce, который в импортированной разметке устаревал, и сетка оставалась пустой.
 Теперь они рендерятся на сервере, а от скрипта темы оставлена только раскладка masonry (`src/components/bb/PortfolioTiles.tsx`).
 Данные извлечены `scripts/legacy/extract-projects.mjs`; там же сохраняются ответы WordPress для теста (`src/test/fixtures/portfolio-tiles/`).
@@ -76,6 +76,17 @@ floating_element, floating_image, image, button, text, service (+ иконки),
 - `pages.test.tsx` сверяет каждую страницу из `SERVED` со снимком WordPress посекционно;
   `BB_PAGES_REPORT=<файл> npm test` — отчёт по всем страницам (что совпадает, чего не хватает).
 - После повторного экспорта перезапустить `npm run dev`: Turbopack не всегда подхватывает изменённые JSON.
+
+### Страницы без Bold Builder, поиск, старые адреса, формы
+- `node scripts/legacy/export-plain-pages.mjs` (после `export-bb-pages.mjs`) выгружает простые страницы (`text` вместо дерева,
+  `plain: true` в `manifest.json`), сведения о страницах для поиска (`pages/info.json`) и шаблоны страницы поиска (`search.json`).
+- **Поиск** (`/?s=…`, `/ru/page/2/?s=…`): `src/lib/search.ts` ищет как WordPress — новости, проекты и страницы языка, совпадения
+  в заголовке выше, затем по дате; `src/proxy.ts` переписывает адрес на `src/app/(bb)/bb-search`. `SearchResults.test.tsx`
+  сверяет первые две страницы на трёх языках.
+- **Старые адреса** (`/ky/<страница>/`, `/faq/`, `/ru/2025/` …) ведут на нынешние с кодом 301: `src/lib/redirects.ts`.
+- **Формы заявок** (`/ru/submit-a-request/`, `/en/apply-now/`, `/тапшыруу/`): разметка и скрипт Contact Form 7 прежние, но отвечает
+  им `src/app/wp-json/contact-form-7/…` (`src/lib/applications.ts`): проверяет поля и файлы, сохраняет заявку в админку и, если
+  настроена почта, отправляет уведомление. **Для работы форм нужна база админки** (`DATABASE_URL`, `PAYLOAD_SECRET`).
 
 ### Новости (записи)
 - `node scripts/legacy/export-posts.mjs` → `src/content/posts/<lang>/<id>.json` (текст, дата, рубрики, теги, галерея,
@@ -117,15 +128,15 @@ floating_element, floating_image, image, button, text, service (+ иконки),
 ### Страница 404
 - `node scripts/legacy/export-404.mjs` → `src/content/notFound.json`: страница «не найдено» на каждом языке
   (шаблон темы `404.php` с настройками темы), маршрут `src/app/(bb)/bb-404/[lang]`.
-- Пока за Next.js стоит WordPress, неизвестные адреса уходят к нему. При `LEGACY_ORIGIN=none` (без WordPress)
-  `src/proxy.ts` отдаёт на них эту страницу со статусом 404. `notFound()` в маршруте не используется:
+- На неизвестные адреса `src/proxy.ts` отдаёт эту страницу со статусом 404. `notFound()` в маршруте не используется:
   при собственном корневом layout Next.js отдал бы вместо страницы свою аварийную оболочку.
 - Сравнение адресов, которые у WordPress и Next.js разные: `npm run visual:compare -- /ru/нет-такой/=/bb-404/ru/`.
 
-### Работа без WordPress (`LEGACY_ORIGIN=none`)
-- **Медиафайлы** `/wp-content/uploads/…` — из папки `UPLOADS_DIR` (`src/app/bb-media`, `src/lib/media.ts`). Отдаются
-  только картинки, PDF, DOCX/XLSX и CSS Elementor; `.php`, `.html` и прочее из uploads — 404 (в uploads взломанного
-  сайта лежат `.php`). Без `UPLOADS_DIR` медиа по-прежнему отдаёт WordPress.
+### Работа без WordPress
+- **Медиафайлы** `/wp-content/uploads/…` — из папки `uploads/` (`src/app/bb-media`, `src/lib/media.ts`; другая папка — `UPLOADS_DIR`).
+  `npm run uploads:copy -- [папка uploads WordPress]` копирует туда только то, что использует сайт (картинки со всеми размерами,
+  документы), и только если содержимое файла соответствует типу. Папка (~830 МБ) не в Git: на новой машине её копируют отдельно.
+  Отдаются только картинки, PDF, DOCX/XLSX и CSS Elementor; `.php`, `.html` и прочее — 404.
 - **Карта Кыргызстана** на главных: `node scripts/legacy/export-kmap.mjs` → `src/content/kmap.json` (айыл аймаки, их
   показатели, иерархия областей/районов) и ответы WordPress → `src/test/fixtures/kmap/`. AJAX-запросы карты
   (`admin-ajax.php?action=kmap_…`) отвечает `src/app/api/kmap` (`src/lib/kmap.ts`, перенос `includes/data.php`);
@@ -135,13 +146,13 @@ floating_element, floating_image, image, button, text, service (+ иконки),
   а дата отчёта не показывалась.
 - **Карта сайта Yoast и robots.txt**: `node scripts/legacy/export-sitemaps.mjs` → `src/content/sitemaps.json`
   и стиль `main-sitemap.xsl` в `public/`. Отдаёт `src/app/bb-sitemap` (`src/lib/sitemap.ts`), `/sitemap.xml` → 301 на
-  `/sitemap_index.xml`. Адреса, которых Next.js не отдаёт (формы, страницы айыл аймаков плагина карты, автор, `/cases/`,
+  `/sitemap_index.xml`. Адреса, которых Next.js не отдаёт (страницы айыл аймаков плагина карты, автор, `/cases/`,
   служебные страницы темы), из карт убираются, пустые карты — из индекса.
 - **RSS**: `node scripts/legacy/export-feeds.mjs` (после `export-sitemaps.mjs`) обходит все отдаваемые страницы
-  в WordPress и сохраняет ссылки на ленты из их `<head>` (`src/content/feeds.json`, их выводит `legacyMetadata` и
-  в режиме с WordPress) и сами ленты (`feedBodies.json`, отдаёт `src/app/bb-feed`). Ленты комментариев WordPress
+  в WordPress и сохраняет ссылки на ленты из их `<head>` (`src/content/feeds.json`, их выводит `legacyMetadata`) и сами ленты (`feedBodies.json`, отдаёт `src/app/bb-feed`). Ленты комментариев WordPress
   объявляет, но отвечает на них 404 — без WordPress так же.
-- Пока WordPress стоит за Next.js, карта Кыргызстана, медиа, карты сайта, RSS и robots.txt идут к нему.
+- Если задать `LEGACY_ORIGIN` (адрес WordPress) при сборке и запуске, карта Кыргызстана, медиа, карты сайта, RSS, robots.txt
+  и неизвестные адреса снова пойдут к нему.
 
 ### Подвал на записях, лентах и проектах
 Эти страницы собраны не Bold Builder, и WordPress пропускает шаблон подвала через `wpautop`: нет обёртки `bt_bb_wrapper`,
@@ -152,7 +163,8 @@ floating_element, floating_image, image, button, text, service (+ иконки),
 
 ## Разработка
 
-Нужен запущенный локальный WordPress на `http://localhost:8080` (см. `../docker-compose.local.yml`).
+Нужны папка `uploads/` (`npm run uploads:copy`) и база админки (см. ниже). Локальный WordPress на `http://localhost:8080`
+(`../docker-compose.local.yml`) — только для выгрузки и скриншотной сверки.
 
 ```powershell
 npm install
@@ -188,5 +200,84 @@ npm run visual:compare -- /ru/home/
 и `visual-diff/report.json`.
 
 ### Переменные окружения
-- `LEGACY_ORIGIN` — адрес WordPress (по умолчанию `http://localhost:8080`)
+- `UPLOADS_DIR` — картинки и документы старого сайта (по умолчанию `uploads`)
+- `LEGACY_ORIGIN` — адрес WordPress за сайтом (по умолчанию `none` — его нет); скрипты выгрузки и сверки берут `http://localhost:8080`
 - `NEXT_PUBLIC_SITE_URL` — публичный адрес сайта для canonical/OG (по умолчанию `https://slc.kg`)
+- `DATABASE_URL`, `PAYLOAD_SECRET` — админка и формы заявок (см. ниже); локально в `frontend/.env.local`
+- `CMS_CONTENT_DIR` — куда админка публикует (по умолчанию `cms-content`; пустое значение выключает публикацию)
+- `CMS_MEDIA_DIR`, `CMS_PRIVATE_DIR` — изображения медиатеки и документы заявок (`cms-media`, `cms-private/applications`)
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `APPLICATIONS_EMAIL` — письма о заявках
+- `RECAPTCHA_SECRET` — проверка reCAPTCHA в формах (без него действует только ограничение частоты: 5 заявок за 10 минут с адреса)
+
+## Админка (Payload CMS)
+
+Админка — http://localhost:3000/admin (интерфейс на русском), её API — `/cms-api`. База — PostgreSQL
+(сервис `cms-db` в `../docker-compose.local.yml`, пароль `SLC_CMS_DB_PASSWORD` в `../.env`).
+
+```powershell
+docker compose -f ../docker-compose.local.yml up -d cms-db
+# frontend/.env.local:
+#   DATABASE_URL=postgres://slc_cms:<SLC_CMS_DB_PASSWORD>@127.0.0.1:5433/slc_cms
+#   PAYLOAD_SECRET=<длинная случайная строка>
+npm run payload -- migrate         # создать таблицы (и после каждого обновления кода)
+npm run cms:import                 # новости, проекты, страницы, поставщики, меню → админка; можно повторять
+npm run dev            # при первом входе /admin предлагает создать пользователя — он станет администратором
+```
+
+| Что | Где |
+|---|---|
+| Конфигурация | `src/payload.config.ts` |
+| Разделы | `src/cms/collections/` — заявки и их документы, новости и проекты (`News.ts`), страницы, поставщики, меню и контакты, медиатека, пользователи |
+| Роли и права | `src/cms/access.ts`: администратор, редактор (публикует), автор (только черновики), оператор заявок |
+| Маршруты админки | `src/app/(payload)/` — отдельный корневой layout |
+| Новости ↔ файлы сайта | `src/cms/newsMapping.ts`, `scripts/cms/news.ts` |
+| Шапка страницы новости (заголовок, SEO, JSON-LD, языки) | `src/cms/postHead.ts` |
+| Архивы новых месяцев и новые страницы лент | `src/cms/newsLists.ts` |
+| Изображения → файлы сайта | `src/cms/mediaMapping.ts`, `scripts/cms/exportMedia.ts` |
+| Визуальный редактор → HTML | `src/cms/richText.ts` |
+| Публикация на сайт | `src/cms/publish.ts`, `src/cms/publishHooks.ts` |
+| Миграции базы | `src/migrations/` |
+
+**Публикация — без пересборки.** Сохранение опубликованной записи проверяется сразу (если сайт не сможет её показать, админка
+откажет с объяснением), затем в `cms-content/releases/<время>/` пишется новый выпуск контента, `current.json` переключает сайт на него,
+и страницы собираются заново при следующем открытии. Хранятся три последних выпуска. До импорта новостей (или проектов) сайт показывает
+выгруженные записи плюс новые из админки; после импорта состав записей определяет только админка.
+
+```powershell
+npm run cms:import                # всё содержимое сайта → админка; уже существующие записи не трогает (--force перезаписывает)
+npm run cms:news -- publish       # опубликовать всё из админки вручную (например, после импорта)
+npm run cms:news -- export        # новости из админки → src/content/posts (чтобы сохранить их в git)
+```
+
+`newsMapping.test.ts` проверяет, что каждая из 104 новостей проходит путь «файл → админка → файл» без единого
+изменённого байта (с учётом того, что PostgreSQL `jsonb` переставляет ключи: поэтому `head` хранится текстом).
+
+**Новая новость.** Обязательны заголовок, язык, дата и текст. Адрес, если его не указать, составляется из даты и
+заголовка латиницей. Без рубрики новость попадает в основную («Новости»). Версии на разных языках связывает одинаковая
+«Группа переводов». После публикации новость появляется на своей странице, в лентах, архиве месяца (для нового месяца он
+создаётся), на главной, в «Назад/Вперёд», в поиске, RSS и карте сайта. Номер у неё — 1 000 000 + id в админке.
+- Тексты страниц (`HtmlField.tsx`, `htmlEditing.ts`) правятся визуально прямо в разметке темы: классы и контейнеры остаются,
+  лишнее от браузера и Word убирается, удалить блок вёрстки нельзя. Сервер проверяет то же самое (`pagesMapping.ts`).
+- Заголовок и фото шапки страниц меняются в готовой разметке WordPress (`pageHead.ts`); пустое поле фото — собственное фото страницы.
+  Картинки для выбора, фото шапки и адрес на сайте форма берёт из `/cms-api/page-form` (только для сотрудников).
+- Шапка страницы вычисляется из полей (`postHead.ts`); `postHead.test.ts` сверяет её с WordPress на всех 104 новостях.
+  У перенесённой новости остаётся шапка из WordPress, пока не изменились заголовок, дата, обложка, рубрика, адрес или
+  переводы; после такой правки она собирается заново.
+- Изображения загружаются в «Медиатеку» (jpg, png, webp, gif). Оригиналы лежат в `cms-media/` (или `CMS_MEDIA_DIR`) —
+  **в git их нет, нужна своя резервная копия**. Сайт отдаёт их оттуда сразу после загрузки (`src/app/bb-media`).
+- Текст пишется в визуальном редакторе, картинки вставляются из медиатеки. У перенесённых записей остаётся поле HTML.
+- **Страницы**: правятся только тексты, ссылки и SEO; блоки и их порядок изменить нельзя, поэтому вёрстка не ломается.
+- **Заявки**: видят администратор и оператор. Документы хранятся вне `public/` и отдаются только им.
+- Тесты сравнивают со снимками только записи из WordPress. Если править перенесённую новость, её сверка со снимком
+  перестанет сходиться — это ожидаемо.
+
+Особенности:
+- Импорты в `payload.config.ts` и `src/cms/` — с расширением `.ts`: CLI Payload запускается без tsx
+  (`npm run payload -- <команда>`, флаг `--disable-transpile`), потому что tsx на кириллическом пути проекта
+  загружает модули дважды (`undici`: `Illegal constructor`). По той же причине выключена автогенерация типов:
+  после изменения коллекций — `npm run payload -- generate:types` и `npm run payload -- generate:importmap`.
+- Схема базы меняется только миграциями: после правки коллекций — `npm run cms:migration -- <имя>`, затем
+  `npm run payload -- migrate`. На боевом сервере новые миграции применяются сами при первом обращении к админке.
+
+Ещё не сделано: двухфакторный вход; перенос старых изображений WordPress в медиатеку (у перенесённых записей обложка — id вложения);
+перевод текста перенесённых новостей из HTML в визуальный редактор.

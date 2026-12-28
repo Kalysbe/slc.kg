@@ -3,7 +3,9 @@ import { CaseLayout, caseMetadata } from '@/legacy/bbPage';
 import { servedCases } from '@/content/cases/served';
 
 // Internal route: src/proxy.ts rewrites project URLs here (own root layout, as for pages).
-export const dynamicParams = false;
+// New ids appear when the admin panel publishes; src/cms/publishHooks.ts then regenerates the pages. The
+// time limit covers a fresh deploy: its prebuilt pages do not know what was published before it.
+export const revalidate = 300;
 export const generateStaticParams = () => servedCases().map((e) => ({ id: String(e.wpId) }));
 
 type Params = { params: Promise<{ id: string }> };

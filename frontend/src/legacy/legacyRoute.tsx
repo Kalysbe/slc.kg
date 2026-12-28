@@ -4,9 +4,9 @@ import LegacyDocument from './LegacyDocument';
 import { legacyMetadata } from './metadata';
 import type { LegacyScript } from './types';
 import type { Lang } from '@/content/types';
-import { header, socialLinks } from '@/content/header';
+import { siteHeader, socialLinks } from '@/content/header';
 import { MainHeader, VerticalHeaderTop } from '@/components/site/Header';
-import { footer } from '@/content/footer';
+import { siteFooter } from '@/content/footer';
 import { SiteFooter } from '@/components/site/Footer';
 
 /** Shape of a page imported by scripts/legacy/import-page.mjs (src/legacy/generated/<lang>/<slug>). */
@@ -57,11 +57,11 @@ export function legacyRoute(
         HeadAssets={p.HeadAssets}
         header={
           <>
-            <VerticalHeaderTop content={header[lang]} />
-            <MainHeader content={header[lang]} social={socialLinks} currentPath={path} />
+            <VerticalHeaderTop content={siteHeader(lang)} />
+            <MainHeader content={siteHeader(lang)} social={socialLinks()} currentPath={path} />
           </>
         }
-        footer={<SiteFooter content={footer[lang]} currentPath={path} homeHref={header[lang].homeHref} />}
+        footer={<SiteFooter content={siteFooter(lang)} currentPath={path} homeHref={siteHeader(lang).homeHref} />}
         tail={<p.BodyTail />}
       >
         {children}
