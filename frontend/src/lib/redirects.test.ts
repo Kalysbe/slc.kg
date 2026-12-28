@@ -67,6 +67,22 @@ describe('legacy redirects', () => {
     for (const input of homes.concat(['/ru/faq/', '/en/blogs/', '/ru/gos-lizing/'])) expect(legacyRedirect(input)).toBeNull();
   });
 
+  it('sends posts, projects and categories without their language prefix, or with a wrong one, to the served address', () => {
+    const deep = allServed().filter((url) => /^\/(?:(?:ru|en)\/)?(?:\d{4}\/\d{2}\/\d{2}|cases|category|tag)\/[^/]+\/$/.test(pathKey(url)));
+    expect(deep.length).toBeGreaterThan(100);
+    const served = new Set(allServed().map(pathKey));
+    for (const url of deep) {
+      const tail = url.replace(/^\/(?:ru|en)(?=\/)/, '');
+      for (const input of [tail, `/ky${tail}`, `/ru${tail}`, `/en${tail}`]) {
+        if (served.has(pathKey(input))) continue; // answered before the redirects are asked
+        const target = legacyRedirect(input);
+        expect(target, input).not.toBeNull();
+        expect(pathKey(target!).replace(/^\/(?:ru|en)(?=\/)/, ''), input).toBe(pathKey(tail));
+      }
+    }
+    for (const input of ['/2025/01/30/missing/', '/ky/cases/missing/', '/cases/', '/ky/2025/01/30/']) expect(legacyRedirect(input)).toBeNull();
+  });
+
   it.each([
     '/', '/missing-slug/', '/ru/missing-slug/', '/foo/bar/', '/ru/2025/01/', '/2025/page/0/', '/2025/page/no/',
     '/%ZZ/', '/ru/%E0%A4%A/', '/ru/%', '/ru/foo%2Ffaq/', '//example.com/faq/', '/%2fexample.com/faq/',
