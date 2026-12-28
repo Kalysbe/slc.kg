@@ -28,6 +28,8 @@ services:
       PAYLOAD_SECRET: ${PAYLOAD_SECRET:?set it in .env}
       # Set to the public https address once there is one.
       CMS_URL: ${CMS_URL:-}
+      # The secret key of reCAPTCHA; without it the captcha is off.
+      RECAPTCHA_SECRET: ${RECAPTCHA_SECRET:-}
     volumes:
       - data:/data
     ports:

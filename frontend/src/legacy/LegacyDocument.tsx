@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import VisitTracker from '@/components/site/VisitTracker';
 import { withReportDate } from '@/lib/kmap';
 import LegacyScripts from './LegacyScripts';
-import { localScripts, localStyles } from './localAssets';
+import { captchaScripts, localScripts, localStyles } from './localAssets';
 import { seoJsonLd } from './seo';
 import type { LegacyScript } from './types';
 import type { Lang } from '@/content/types';
@@ -104,7 +104,7 @@ export default function LegacyDocument({
           {footer}
         </div>
         {tail}
-        <LegacyScripts scripts={withReportDate(localScripts(scripts))} />
+        <LegacyScripts scripts={withReportDate(localScripts(captchaScripts(scripts)))} />
         <VisitTracker />
       </body>
     </html>

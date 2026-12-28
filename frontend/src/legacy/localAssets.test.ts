@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import * as en from './generated/en/home';
 import * as ky from './generated/ky/home';
 import * as ru from './generated/ru/home';
-import { localScripts, localStyles, localUrl } from './localAssets';
+import { captchaScripts, localScripts, localStyles, localUrl } from './localAssets';
 
 const CDN = 'https://unpkg.com/leaflet@1.9.4/dist/';
 const OWN = '/vendor/leaflet/1.9.4/';
@@ -37,4 +37,11 @@ it('ships the images leaflet.css refers to', () => {
 it('leaves other addresses alone', () => {
   expect(localUrl('https://www.google.com/recaptcha/api.js')).toBe('https://www.google.com/recaptcha/api.js');
   expect(localUrl('/wp-includes/js/jquery/jquery.min.js')).toBe('/wp-includes/js/jquery/jquery.min.js');
+});
+
+it('loads reCAPTCHA only when the server checks it', () => {
+  const ids = (checked: boolean) => captchaScripts(ky.scripts, checked).map((s) => `${s.id} ${s.src ?? s.code}`).join(' ');
+  expect(ids(true)).toContain('google.com/recaptcha');
+  expect(ids(false)).not.toMatch(/recaptcha/i);
+  expect(captchaScripts(ky.scripts, true)).toHaveLength(captchaScripts(ky.scripts, false).length + 3);
 });
