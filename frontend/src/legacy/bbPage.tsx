@@ -15,6 +15,7 @@ import { sectionsOf } from '@/content/pages';
 import { adjacentPosts, contentImageCount, loadPost, postsOf, type Post } from '@/content/posts/load';
 import { siteHeader, socialLinks } from '@/content/header';
 import { pageFooter } from './pageFooter';
+import { directFooter, directHeader, withMainHeading } from './seo';
 import type { Lang } from '@/content/types';
 import { MainHeader, VerticalHeaderTop } from '@/components/site/Header';
 import { SiteFooter } from '@/components/site/Footer';
@@ -88,11 +89,11 @@ function SiteShell({ lang, url, head, contentImages, portfolioTiles = false, for
       HeadAssets={shell.HeadAssets}
       header={
         <>
-          <VerticalHeaderTop content={siteHeader(lang)} />
-          <MainHeader content={siteHeader(lang)} social={socialLinks()} currentPath={url} />
+          <VerticalHeaderTop content={directHeader(siteHeader(lang))} />
+          <MainHeader content={directHeader(siteHeader(lang))} social={socialLinks()} currentPath={url} />
         </>
       }
-      footer={<SiteFooter content={pageFooter(lang)} currentPath={url} homeHref={siteHeader(lang).homeHref} imagesBefore={contentImages} autop={autop} />}
+      footer={<SiteFooter content={directFooter(pageFooter(lang))} currentPath={url} homeHref={siteHeader(lang).homeHref} imagesBefore={contentImages} autop={autop} />}
       tail={<BodyTail links={switcherLinks(h.langLinks, url)} portfolioTiles={portfolioTiles} />}
     >
       {children}
@@ -106,7 +107,7 @@ const loadPage = (id: string) => servedPage(Number(id)) ?? notFound();
 
 export async function bbPageMetadata(id: string): Promise<Metadata> {
   const { page } = loadPage(id);
-  return legacyMetadata(liveHead(page.head).meta, pageDescription(page));
+  return legacyMetadata(liveHead(page.head).meta, pageDescription(page), isUnderDevelopment(page));
 }
 
 export function BbPageLayout({ id, children }: { id: string; children: ReactNode }) {
@@ -135,11 +136,12 @@ export function BbPageContent({ id }: { id: string }) {
       </PageContent>
     );
   }
+  const shown = page.head.contentPrefix?.includes('<h1') ? page : withMainHeading(page);
   return (
     <PageContent prefix={liveHead(page.head).contentPrefix}>
       {page.text !== undefined && <PostText content={page.text} lang={entry.lang} />}
-      {sectionsOf(page).map((_, i) => (
-        <BbSection key={i} page={page} lang={entry.lang} index={i} />
+      {sectionsOf(shown).map((_, i) => (
+        <BbSection key={i} page={shown} lang={entry.lang} index={i} />
       ))}
     </PageContent>
   );

@@ -8,6 +8,7 @@ import type { Lang } from '@/content/types';
 import { siteHeader, socialLinks } from '@/content/header';
 import { MainHeader, VerticalHeaderTop } from '@/components/site/Header';
 import { pageFooter } from './pageFooter';
+import { directFooter, directHeader } from './seo';
 import { homePage } from '@/content/pages';
 import { SiteFooter } from '@/components/site/Footer';
 
@@ -59,11 +60,11 @@ export function legacyRoute(
         HeadAssets={p.HeadAssets}
         header={
           <>
-            <VerticalHeaderTop content={siteHeader(lang)} />
-            <MainHeader content={siteHeader(lang)} social={socialLinks()} currentPath={path} />
+            <VerticalHeaderTop content={directHeader(siteHeader(lang))} />
+            <MainHeader content={directHeader(siteHeader(lang))} social={socialLinks()} currentPath={path} />
           </>
         }
-        footer={<SiteFooter content={pageFooter(lang)} currentPath={path} homeHref={siteHeader(lang).homeHref} />}
+        footer={<SiteFooter content={directFooter(pageFooter(lang))} currentPath={path} homeHref={siteHeader(lang).homeHref} />}
         tail={<p.BodyTail />}
       >
         {children}

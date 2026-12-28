@@ -40,6 +40,9 @@ const versionsByPath = derived(() => {
   );
 });
 
+/** Language versions of the text at `url` that the content itself does not know. */
+export const knownVersions = (url: string): Versions | undefined => versionsByPath().get(pathKey(url));
+
 /** News pages of each language, and the addresses that belong to the news: posts and their lists. */
 const news = derived(() => {
   return {

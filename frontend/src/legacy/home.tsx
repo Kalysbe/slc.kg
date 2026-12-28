@@ -6,6 +6,7 @@ import { ProjectsSection } from '@/components/site/ProjectsSection';
 import { NewsSection } from '@/components/site/NewsSection';
 import { BbSection } from '@/components/bb/engine/BbSection';
 import type { PageReplacements } from './legacyRoute';
+import { withMainHeading } from './seo';
 
 /**
  * One home section. A component, not a ready element: the routes below are set up once per server start,
@@ -15,7 +16,7 @@ function HomeSection({ lang, index }: { lang: Lang; index: number }) {
   // Sections built from live data (WordPress filled them with queries / AJAX).
   if (index === 5) return <ProjectsSection content={homeProjects(lang)} />;
   if (index === 6) return <NewsSection content={homeNews(lang)} />;
-  return <BbSection page={homePage(lang)} lang={lang} index={index} />;
+  return <BbSection page={withMainHeading(homePage(lang))} lang={lang} index={index} />;
 }
 
 /**

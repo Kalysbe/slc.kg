@@ -33,6 +33,8 @@ const nextConfig: NextConfig = {
         // Scripts are not restricted: the theme's inline ones could not run.
         headers: [{ key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'" }],
       },
+      // The theme's files do not change under the same address (?ver=…); without this browsers asked about each on every page.
+      { source: '/:dir(wp-content/themes|wp-content/plugins|wp-includes)/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
       { source: '/cms-api/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
     ];
   },

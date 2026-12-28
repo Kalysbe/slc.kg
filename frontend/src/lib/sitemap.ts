@@ -4,6 +4,9 @@ import { servedPostId, servedPosts } from '@/content/posts/served';
 import { servedListId } from '@/content/lists/served';
 import { servedCaseId, servedCases } from '@/content/cases/served';
 import { derived } from '@/content/store';
+import { servedPage } from '@/content/pages/load';
+import { isUnderDevelopment } from '@/components/site/UnderDevelopment';
+import { isRepeat } from '@/legacy/seo';
 
 /**
  * Yoast SEO's sitemaps and robots.txt, exported by scripts/legacy/export-sitemaps.mjs, for running without
@@ -17,6 +20,12 @@ const HOMES = new Set(['/', '/ru/home/', '/en/home-english/']);
 export const servedPath = (pathname: string) =>
   HOMES.has(pathname) ||
   [servedPageId, servedPostId, servedListId, servedCaseId].some((served) => served(pathname) !== undefined);
+
+/** Not for search engines (see legacyMetadata), so not in the sitemap either. */
+function hidden(pathname: string) {
+  const id = servedPageId(pathname);
+  return isRepeat(pathname) || (id !== undefined && isUnderDevelopment(servedPage(id)!.page));
+}
 
 /** Path of a {{SITE}}-based address, or null for another site. */
 const sitePath = (loc: string) => (loc.startsWith('{{SITE}}/') ? loc.slice('{{SITE}}'.length) : null);
@@ -41,7 +50,7 @@ function filtered(name: string): string | undefined {
   }
   const kept = xml.replace(/\t<url>\s*<loc>([^<]*)<\/loc>[\s\S]*?<\/url>\n/g, (block, loc) => {
     const p = sitePath(loc);
-    return p !== null && servedPath(p) ? block : '';
+    return p !== null && servedPath(p) && !hidden(p) ? block : '';
   });
   const added = name === 'post-sitemap' ? servedPosts() : name === 'portfolio-sitemap' ? servedCases() : [];
   return kept.replace('</urlset>', () => `${written(added, xml)}</urlset>`);

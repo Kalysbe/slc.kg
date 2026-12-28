@@ -3,7 +3,9 @@ import VisitTracker from '@/components/site/VisitTracker';
 import { withReportDate } from '@/lib/kmap';
 import LegacyScripts from './LegacyScripts';
 import { localScripts, localStyles } from './localAssets';
+import { seoJsonLd } from './seo';
 import type { LegacyScript } from './types';
+import type { Lang } from '@/content/types';
 
 type Props = {
   htmlAttrs: Record<string, string>;
@@ -79,6 +81,7 @@ export default function LegacyDocument({
   tail,
   children,
 }: Props) {
+  const lang = (/^(ru|en)/.exec(htmlAttrs.lang ?? '')?.[1] ?? 'ky') as Lang;
   return (
     // Polylang's "kir" is not a language tag browsers, screen readers and search engines know: Kyrgyz is "ky".
     <html {...htmlAttrs} lang={htmlAttrs.lang === 'kir' ? 'ky' : htmlAttrs.lang}>
@@ -91,7 +94,7 @@ export default function LegacyDocument({
         {localStyles(HeadAssets())}
         <style dangerouslySetInnerHTML={{ __html: STRIP_SELECTION + WIDER_CONTAINER + FOOTER_AT_BOTTOM }} />
         {jsonLd.map((json, i) => (
-          <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
+          <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: seoJsonLd(json, lang) }} />
         ))}
       </head>
       <body className={bodyClass}>
