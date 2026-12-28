@@ -54,6 +54,20 @@ docker cp uploads slc-frontend:/data/        # один раз: картинки
 | `APPLICATIONS_EMAIL` | запуск | кому приходят уведомления. Без почты заявки только сохраняются в админке |
 | `RECAPTCHA_SECRET` | запуск | секретный ключ reCAPTCHA v3 (ключ сайта уже на страницах); без него проверка выключена |
 
+### Пробный запуск по IP-адресу
+
+`deploy/docker-compose.yml` и `deploy/nginx.conf` поднимают сайт, базу и nginx вместе. На сервере они лежат в `~/slc` рядом с `.env`
+(`SLC_IMAGE`, `POSTGRES_PASSWORD`, `PAYLOAD_SECRET`; создан на сервере, в Git его нет).
+
+```
+cd ~/slc && docker compose up -d        # запуск; после загрузки нового образа — то же, с новым SLC_IMAGE в .env
+docker compose ps && docker compose logs --tail 50 web
+```
+
+Админка снаружи закрыта (404). Вход — через SSH: `ssh -L 3001:127.0.0.1:3000 <пользователь>@<сервер>`, затем http://localhost:3001/admin.
+
+Перед переключением домена: включить HTTPS в nginx, задать `CMS_URL`, убрать `X-Robots-Tag: noindex` из `nginx.conf`,
+настроить резервное копирование томов `slc_db` и `slc_data`.
 ### Первый запуск админки
 
 1. Закрыть `/admin` и `/cms-api` снаружи (по IP или VPN).
