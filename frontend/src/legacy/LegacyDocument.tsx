@@ -65,6 +65,14 @@ const FOOTER_AT_BOTTOM = `html:root,html body[class]{min-height:0}
 #top .btContent section[style*="0 0 100px"]:last-child{box-shadow:0 -50px 100px -50px rgba(0,0,0,.07)!important}`;
 
 /**
+ * The page builder cuts an image at the height set for its frame. A photo uploaded in the admin panel (/uploads/cms/)
+ * may have other proportions than the one the frame was made for: it is fitted into the frame whole.
+ */
+const WHOLE_PHOTO = `
+.bt_bb_image[style*="height:"]>:is(a,span):has(>img[src*="/uploads/cms/"]){display:block;height:100%}
+.bt_bb_image[style*="height:"]>:is(a,span)>img[src*="/uploads/cms/"]{width:auto;max-width:100%;max-height:100%}`;
+
+/**
  * The page shell of the Avantage theme: <html>/<body> with the original attributes and classes,
  * stylesheets in the original cascade order, the #top page wrapper, and the legacy scripts.
  */
@@ -92,7 +100,7 @@ export default function LegacyDocument({
           <link key={s.id} rel="stylesheet" id={s.id} href={s.href} media="all" />
         ))}
         {localStyles(HeadAssets())}
-        <style dangerouslySetInnerHTML={{ __html: STRIP_SELECTION + WIDER_CONTAINER + FOOTER_AT_BOTTOM }} />
+        <style dangerouslySetInnerHTML={{ __html: STRIP_SELECTION + WIDER_CONTAINER + FOOTER_AT_BOTTOM + WHOLE_PHOTO }} />
         {jsonLd.map((json, i) => (
           <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: seoJsonLd(json, lang) }} />
         ))}

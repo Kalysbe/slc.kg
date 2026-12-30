@@ -1,7 +1,8 @@
 #!/bin/sh
 # Opens every page twice, so that visitors get what the admin panel has published: the image is built without it,
 # and the first request to a page only starts its renewal. Run on the server after each new image.
-B=http://127.0.0.1
+# Next.js itself: nginx would answer with a redirect to https.
+B=http://127.0.0.1:3000
 list() {
   curl -s "$B/sitemap_index.xml" | grep -o '<loc>[^<]*' | sed 's|<loc>https*://[^/]*||' | while read -r m; do
     curl -s "$B$m" | grep -o '<loc>[^<]*' | sed "s|<loc>https*://[^/]*|$B|"
