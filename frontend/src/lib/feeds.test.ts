@@ -30,7 +30,14 @@ describe('RSS feeds', () => {
         expect(xml).toMatch(/^<\?xml[\s\S]*<rss/);
         expect(xml).not.toMatch(/\{\{SITE\}\}|localhost/);
       }
-    expect(feedIds()).toHaveLength(feedPaths.length);
+    expect(feedIds()).toHaveLength(feedPaths().length);
+  });
+
+  it('normalises feed addresses and safely ignores malformed encoding', () => {
+    expect(feedId('/RU/FEED')).toBe(feedId('/ru/feed/'));
+    expect(feedId('/category/ЖАНЫЛЫКТАР/feed')).toBe(feedId('/category/%d0%b6%d0%b0%d0%bd%d1%8b%d0%bb%d1%8b%d0%ba%d1%82%d0%b0%d1%80/feed/'));
+    expect(feedId('/ru/%ZZ/feed/')).toBeUndefined();
+    expect(feedLinks('/ru/%ZZ/')).toEqual([]);
   });
 
   it('metadata carries the feed links', () => {

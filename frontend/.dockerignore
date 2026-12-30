@@ -6,3 +6,7 @@ playwright-report
 *.log
 .env*
 !.env.example
+cms-media
+cms-content
+cms-private
+uploads

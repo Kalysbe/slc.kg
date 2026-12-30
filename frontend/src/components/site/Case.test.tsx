@@ -9,7 +9,7 @@ import { CaseHolder } from './Case';
 const FIXTURES = path.resolve(import.meta.dirname, '../../test/fixtures/cases');
 
 describe('project pages', () => {
-  it.each(cases.entries.filter((e) => e.fixture))('$lang #$wpId matches WordPress', (e) => {
+  it.each(cases.entries().filter((e) => e.fixture))('$lang #$wpId matches WordPress', (e) => {
     const project = cases.load(e.wpId)!;
     const { prev, next } = cases.adjacent(project);
     const actual = normalizedHtml(<CaseHolder project={project} prev={prev} next={next} />, boldBuilderNormalization);

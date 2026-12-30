@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { boldBuilderNormalization, normalizeHtml, normalizedHtml, type NormalizeOptions } from '@/test/html';
 import { listBase, listEntries, listPosts } from '@/content/lists/load';
-import { postsOf } from '@/content/posts/load';
+import { wordpressNews } from '@/content/posts/load';
 import { PostListHolder } from './PostList';
 
 // Every news list page (blog index pages, months, categories, tags) against WordPress' snapshot.
@@ -16,9 +16,9 @@ const normalization: NormalizeOptions = {
 };
 
 describe('news lists', () => {
-  it.each(listEntries.filter((e) => e.fixture))('$lang $url matches WordPress', (e) => {
+  it.each(listEntries().filter((e) => e.fixture))('$lang $url matches WordPress', (e) => {
     const actual = normalizedHtml(
-      <PostListHolder posts={listPosts(e)} allPosts={postsOf(e.lang)} base={listBase(e)} page={e.page} lang={e.lang} currentMonth={e.kind === 'month' ? e.key : undefined} />,
+      <PostListHolder posts={listPosts(e, wordpressNews.ofLang(e.lang))} allPosts={wordpressNews.ofLang(e.lang)} base={listBase(e)} page={e.page} lang={e.lang} currentMonth={e.kind === 'month' ? e.key : undefined} />,
       normalization,
     );
     const expected = normalizeHtml(fs.readFileSync(path.join(FIXTURES, e.lang, `${e.id}.html`), 'utf8').replace(/<!--[\s\S]*?-->/g, ''), normalization);

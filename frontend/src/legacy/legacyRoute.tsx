@@ -2,11 +2,14 @@ import type { ComponentType, ReactNode } from 'react';
 import type { Metadata } from 'next';
 import LegacyDocument from './LegacyDocument';
 import { legacyMetadata } from './metadata';
+import { pageDescription } from './metaFallback';
 import type { LegacyScript } from './types';
 import type { Lang } from '@/content/types';
-import { header, socialLinks } from '@/content/header';
+import { siteHeader, socialLinks } from '@/content/header';
 import { MainHeader, VerticalHeaderTop } from '@/components/site/Header';
-import { footer } from '@/content/footer';
+import { pageFooter } from './pageFooter';
+import { directFooter, directHeader } from './seo';
+import { homePage } from '@/content/pages';
 import { SiteFooter } from '@/components/site/Footer';
 
 /** Shape of a page imported by scripts/legacy/import-page.mjs (src/legacy/generated/<lang>/<slug>). */
@@ -17,7 +20,7 @@ export type LegacyPageModule = {
   meta: Parameters<typeof legacyMetadata>[0];
   jsonLd: string[];
   scripts: LegacyScript[];
-  HeadAssets: ComponentType;
+  HeadAssets: () => ReactNode;
   Content: ComponentType<{ replace?: Record<string, ReactNode> }>;
   SiteFooter: ComponentType;
   BodyTail: ComponentType;
@@ -43,7 +46,7 @@ export function legacyRoute(
   const scripts = p.scripts.filter((s) => !s.id || !dropScripts.includes(s.id));
 
   async function generateMetadata(): Promise<Metadata> {
-    return legacyMetadata(p.meta);
+    return legacyMetadata(p.meta, pageDescription(homePage(lang)));
   }
 
   function Layout({ children }: { children: ReactNode }) {
@@ -57,11 +60,11 @@ export function legacyRoute(
         HeadAssets={p.HeadAssets}
         header={
           <>
-            <VerticalHeaderTop content={header[lang]} />
-            <MainHeader content={header[lang]} social={socialLinks} currentPath={path} />
+            <VerticalHeaderTop content={directHeader(siteHeader(lang))} />
+            <MainHeader content={directHeader(siteHeader(lang))} social={socialLinks()} currentPath={path} />
           </>
         }
-        footer={<SiteFooter content={footer[lang]} currentPath={path} homeHref={header[lang].homeHref} />}
+        footer={<SiteFooter content={directFooter(pageFooter(lang))} currentPath={path} homeHref={siteHeader(lang).homeHref} />}
         tail={<p.BodyTail />}
       >
         {children}

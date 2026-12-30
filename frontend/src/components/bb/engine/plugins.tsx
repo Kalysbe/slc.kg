@@ -10,13 +10,15 @@ import { UnsupportedError } from './errors';
 import { calculatorMarkup } from '@/content/leasingCalculator';
 import { LeasingCalculatorBehavior } from '@/components/calculator/LeasingCalculator';
 import type { Lang } from '@/content/types';
-import { supplierTables } from '@/content/suppliers';
+import { supplierTable } from '@/content/suppliers';
 import { SuppliersTable } from '@/components/site/SuppliersTable';
+import { applicationForms } from '@/content/applicationForms';
 
 const LANGS: Lang[] = ['ru', 'ky', 'en'];
 
 /** Plugin shortcodes -> their output. */
 const PLUGINS: Record<string, (atts: Record<string, string>, lang: Lang) => ReactNode[]> = {
+  'contact-form-7': (a) => [applicationForm(a.id)],
   // Leasing calculator: markup as the plugin printed it, behaviour from LeasingCalculatorBehavior.
   leasing_calculator: (a, lang) => calculator(LANGS.includes(a.lang as Lang) ? (a.lang as Lang) : lang),
   leasing_calculator_ru: () => calculator('ru'),
@@ -26,10 +28,33 @@ const PLUGINS: Record<string, (atts: Record<string, string>, lang: Lang) => Reac
   suppliers_table: (a) => {
     const id = parseInt(a.id ?? '0', 10);
     if (!id) return ['Укажите ID таблицы.'];
-    const table = supplierTables[id];
+    const table = supplierTable(id);
     if (!table || table.rows.length === 0) return ['Нет данных.'];
     return [createElement(SuppliersTable, { key: `suppliers-${id}`, table })];
   },
+};
+
+function applicationForm(id: string): ReactNode {
+  const markup = applicationMarkup(id);
+  const end = markup.indexOf('>');
+  const props = Object.fromEntries([...markup.slice(0, end).matchAll(/ ([\w-]+)="([^"]*)"/g)]
+    .map(([, name, value]) => [name === 'class' ? 'className' : name, value]));
+  // This audited snapshot includes a form, which the generic content sanitizer drops.
+  return createElement('div', { ...props, dangerouslySetInnerHTML: { __html: markup.slice(end + 1, -6) } });
+}
+
+function applicationMarkup(id: string): string {
+  if (!Object.hasOwn(applicationForms, id)) throw new UnsupportedError(`contact-form-7 ${id}`);
+  return applicationForms[id];
+}
+
+export const contactForm7: ElementRenderer = (node) => {
+  const id = node.atts.contact_form_id;
+  const markup = applicationMarkup(id);
+  return createElement('div', {
+    ...version(node), className: 'bt_bb_contact_form_7',
+    dangerouslySetInnerHTML: { __html: `\n${markup}\n` },
+  });
 };
 
 function calculator(lang: Lang): ReactNode[] {

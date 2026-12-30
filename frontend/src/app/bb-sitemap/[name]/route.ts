@@ -4,7 +4,7 @@ import { robotsTxt, sitemapNames, sitemapXml } from '@/lib/sitemap';
  * Yoast SEO's sitemaps (/sitemap_index.xml, /page-sitemap.xml, …) and /robots.txt without WordPress behind
  * (LEGACY_ORIGIN=none); src/proxy.ts rewrites them here. Headers as Yoast sends them.
  */
-export const dynamicParams = false;
+export const revalidate = 300;
 export const generateStaticParams = () => [...sitemapNames(), 'robots'].map((name) => ({ name }));
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://slc.kg';

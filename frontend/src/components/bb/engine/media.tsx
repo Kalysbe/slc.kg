@@ -4,7 +4,7 @@
  * Data: src/content/media.json (scripts/legacy/export-bb-pages.mjs).
  */
 import type { ReactNode } from 'react';
-import mediaJson from '@/content/media.json';
+import { readContent } from '@/content/store';
 import { h, type HtmlAttrs } from './html';
 import type { BbNode, BbShortcode } from './shortcodes.mjs';
 
@@ -21,8 +21,7 @@ export type Attachment = {
   webp: string[];
 };
 
-const media = mediaJson as unknown as Record<string, Attachment>;
-export const attachment = (id: string): Attachment | undefined => media[id];
+export const attachment = (id: string): Attachment | undefined => readContent<Record<string, Attachment>>('media.json')[id];
 
 const UPLOADS = '/wp-content/uploads/';
 /** Theme $content_width: limits the "large" size (image_constrain_size_for_editor). */
@@ -82,6 +81,8 @@ export function srcset(a: Attachment, src: string, w: number, h: number): string
   const candidates: Size[] = [...Object.values(a.sizes), { file: a.file.slice(dirOf(a).length), width: a.width, height: a.height }];
   const sources = new Map<number, string>();
   let srcMatched = false;
+  // An image cropped in WordPress' editor (name-e1234567890123.jpg): only sizes of the same edit belong together.
+  const edit = /-e\d{13}/.exec(src.slice(src.lastIndexOf('/') + 1))?.[0];
   for (const c of candidates) {
     let isSrc = false;
     if (!srcMatched && src.endsWith('/' + c.file)) {
@@ -90,6 +91,7 @@ export function srcset(a: Attachment, src: string, w: number, h: number): string
     }
     if (c.width > MAX_SRCSET_WIDTH && !isSrc) continue;
     if (!matchesRatio(w, h, c.width, c.height)) continue;
+    if (edit && !c.file.includes(edit)) continue;
     const entry = url(a, c.file);
     if (isSrc) {
       const rest = [...sources];

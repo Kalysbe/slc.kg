@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import { mediaFile } from './media';
+import { cmsMediaFile, mediaFile, uploadsDir } from './media';
 import { mediaRewrite } from '@/proxy';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'uploads-'));
@@ -36,18 +36,46 @@ describe('mediaFile', () => {
   ])('refuses %j', (segments) => expect(mediaFile(root, segments)).toBeNull());
 });
 
+describe('cmsMediaFile', () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it('serves only images directly in the library directory', () => {
+    vi.stubEnv('CMS_MEDIA_DIR', path.join(root, '2025', '10'));
+    expect(cmsMediaFile(['logo.png'])?.type).toBe('image/png');
+    for (const s of [['doc.pdf'], ['documents', 'logo.png'], ['documents', '..', 'logo.png'], ['icon.svg'], ['shell.php'], ['..', 'logo.png'], ['a', 'logo.png'], []]) expect(cmsMediaFile(s)).toBeNull();
+  });
+
+  it('serves documents, and only them, from their own folder', () => {
+    const dir = path.join(root, 'library');
+    fs.mkdirSync(path.join(dir, 'documents'), { recursive: true });
+    for (const name of ['plan.pdf', 'logo.png', 'page.html']) fs.writeFileSync(path.join(dir, 'documents', name), 'x');
+    vi.stubEnv('CMS_MEDIA_DIR', dir);
+    expect(cmsMediaFile(['documents', 'plan.pdf'])?.type).toBe('application/pdf');
+    for (const s of [['documents', 'logo.png'], ['documents', 'page.html'], ['documents'], ['other', 'plan.pdf'], ['documents', 'a', 'plan.pdf']]) expect(cmsMediaFile(s)).toBeNull();
+  });
+});
+
+describe('uploadsDir', () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it('is the uploads folder of the project unless UPLOADS_DIR says otherwise', () => {
+    vi.stubEnv('UPLOADS_DIR', '');
+    expect(uploadsDir()).toBe(path.join(process.cwd(), 'uploads'));
+    vi.stubEnv('UPLOADS_DIR', root);
+    expect(mediaFile(uploadsDir(), ['2025', '10', 'logo.png'])?.type).toBe('image/png');
+  });
+});
+
 describe('mediaRewrite', () => {
   const req = (p: string) => new NextRequest(`http://localhost${p}`);
 
-  it('rewrites uploads to the media route when UPLOADS_DIR is set', () => {
-    const res = mediaRewrite(req('/wp-content/uploads/elementor/css/post-6023.css?ver=1'), '/srv/uploads');
+  it('rewrites uploads to the media route, query included', () => {
+    const res = mediaRewrite(req('/wp-content/uploads/elementor/css/post-6023.css?ver=1'), true);
     expect(new URL(res!.headers.get('x-middleware-rewrite')!).pathname + new URL(res!.headers.get('x-middleware-rewrite')!).search).toBe(
       '/bb-media/elementor/css/post-6023.css?ver=1',
     );
   });
 
-  it('leaves uploads to WordPress without UPLOADS_DIR, and other paths alone', () => {
-    expect(mediaRewrite(req('/wp-content/uploads/a.png'), undefined)).toBeNull();
-    expect(mediaRewrite(req('/wp-content/themes/a.png'), '/srv/uploads')).toBeNull();
+  it('leaves uploads to a WordPress behind the site, and other paths alone', () => {
+    expect(mediaRewrite(req('/wp-content/uploads/a.png'), false)).toBeNull();
+    expect(mediaRewrite(req('/wp-content/themes/a.png'), true)).toBeNull();
   });
 });

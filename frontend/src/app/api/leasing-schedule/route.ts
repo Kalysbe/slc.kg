@@ -6,7 +6,12 @@ import type { Lang } from '@/content/types';
  * Payment schedule download of the leasing calculator: the same file the plugin's
  * ajax_export_schedule() produced (an HTML table served as .xls, which Excel opens).
  */
+const MAX_TERM = 360; // months, as in the calculator's form
+const MAX_BODY = 16 * 1024;
+
 export async function POST(request: Request) {
+  // Anyone can call this: an endless term or body must not take the server's memory.
+  if (!(Number(request.headers.get('content-length') ?? NaN) <= MAX_BODY)) return new Response(null, { status: 413 });
   const form = await request.formData();
   const field = (k: string) => String(form.get(k) ?? '');
   const lang = (['ru', 'ky', 'en'].includes(field('lang')) ? field('lang') : 'ru') as Lang;
@@ -14,7 +19,7 @@ export async function POST(request: Request) {
   const cost = parseFloat(field('cost')) || 0;
   const dpAmount = parseFloat(field('dpAmount')) || 0;
   const rate = parseFloat(field('rate')) || 0;
-  const term = parseInt(field('term'), 10) || 0;
+  const term = Math.min(parseInt(field('term'), 10) || 0, MAX_TERM);
   const frequency = field('frequency') || 'monthly';
   const mode = field('mode') || 'diff';
 

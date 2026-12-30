@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
 import { robotsTxt, servedPath, sitemapNames, sitemapXml } from './sitemap';
+import { servedPosts } from '@/content/posts/served';
 import { sitemapRoute } from '@/proxy';
 
 const SITE = 'https://slc.kg';
@@ -16,7 +17,7 @@ describe('sitemaps without WordPress', () => {
   });
 
   it('keeps every news post and drops map plugin pages and the author archive', () => {
-    expect(locs(sitemapXml('post-sitemap', SITE)!)).toHaveLength(105);
+    expect(locs(sitemapXml('post-sitemap', SITE)!)).toHaveLength(105 + servedPosts().filter((e) => !e.fixture).length);
     expect(sitemapNames()).not.toContain('kmap_ayyl_aymak-sitemap');
     expect(sitemapNames()).not.toContain('author-sitemap');
     expect(sitemapXml('author-sitemap', SITE)).toBeUndefined();

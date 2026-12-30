@@ -4,6 +4,7 @@
 /*
 !/.gitignore
 !/README.md
+!/CLAUDE.md
 !/frontend/
 !/docker/
 !/docker-compose.local.yml
